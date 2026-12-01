@@ -15,7 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลักเลือกใช้งาน Project' },
-  { command: 'hyperframes', description: '🎞 สารคดี v9.0 (3.8 Puck • ซับ Whisper)' },
+  { command: 'hyperframes', description: '🎞 สารคดี v10.0 (2.5D + ประวัติศาสตร์)' },
   { command: 'quota', description: '🔋 เช็ก Quota API เสียง & Antigravity' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→ทางออก)' },
   { command: 'affiliate', description: '🛍 ทำคลิป Affiliate 30 วิ (เก็บลง Drive)' },
@@ -53,7 +53,7 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎞 HyperFrames v9.0 (3.8 Puck)', 'menu:hyperframes')
+    .text('🎞 HyperFrames v10.0 (2.5D + ประวัติศาสตร์)', 'menu:hyperframes')
     .row()
     .text('🔋 เช็ก Quota API เสียง & Antigravity', 'menu:quota')
     .row()
@@ -217,17 +217,20 @@ export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'hyperframes') {
     const kb = new InlineKeyboard()
       .text('🔎 ค้นหาข่าวร้อนวันนี้', 'act:hyperframes:find_news')
+      .text('🇹🇭 เรื่องลับไทยที่ยังไม่มีใครทำ', 'act:hyperframes:untold_facts')
       .row()
-      .text('🇹🇭 เรื่องลับไทยที่ยังไม่มีช่องไหนทำ', 'act:hyperframes:untold_facts')
+      .text('🏛️ ค้นหาเรื่องประวัติศาสตร์ลับ (5 ไอเดีย)', 'act:hyperframes:history_ideas')
       .row()
-      .text('🎬 สร้างตอนใหม่ 9:16 (v9.0 Pro)', 'act:hyperframes:new_vertical')
+      .text('📜 สร้างตอนประวัติศาสตร์ v10.0 (9:16)', 'act:hyperframes:history_new')
       .row()
-      .text('🖥 สร้างตอนใหม่ 16:9 YouTube (v9.0)', 'act:hyperframes:new_landscape')
+      .text('🎬 สร้างตอนสืบสวนใหม่ 9:16 (v10.0)', 'act:hyperframes:new_vertical')
+      .row()
+      .text('🖥 สร้างตอน 16:9 YouTube (v10.0)', 'act:hyperframes:new_landscape')
       .row()
       .text('🖼️ ทำปก A/B 3:4 Safe Zone + Copy', 'act:hyperframes:embed_cover')
       .text('📑 แตกสไลด์ Carousel 5 แผ่น', 'act:hyperframes:carousel')
       .row()
-      .text('⚡ อัปเกรดคลิปเก่า → v9.0 Pro', 'act:hyperframes:upgrade_existing')
+      .text('⚡ อัปเกรดคลิปเก่า → v10.0', 'act:hyperframes:upgrade_existing')
       .text('📊 สถิติ EP Tracker', 'act:hyperframes:tracker')
       .row()
       .text('📂 คลิปใน Workspace', 'act:hyperframes:list')
@@ -240,13 +243,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
     return {
       text: [
-        '🎞 <b>HyperFrames Studio v9.0 — Pro Documentary Engine</b>',
-        '• เสียงหลักประจำช่อง: <b>🔒 Gemini 3.8 Flash TTS (Puck • SDK v1beta ดิบคลีน)</b> + <b>ซิงก์ซับ faster-whisper</b> + Sidechain BGM 4 มู้ด + <b>-14 LUFS</b>',
-        '• ภาพระดับ Vox: <b>แผนที่ไทย Esri จริง</b> + <b>Editorial Article Highlight</b> + 16mm Grain + <b>ภาพตัดแปะ 3 แกน</b> + ป้ายที่มา',
-        '• ระบบผลิตไว: <b>7 Scene Templates + Auto-QA & Verbatim Audio QC</b> + ปก A/B (3:4 Safe Zone) + ซับ TikTok (410px)',
-        '• ครบทุกช่องทาง: <b>MP4 30fps + ปก 9:16 + 5-Slide Carousel + Episode Analytics Tracker</b>',
+        '🎞 <b>HyperFrames Studio v10.0 — Sovereign Documentary &amp; Historical Engine</b>',
+        '• 🎙️ <b>เสียงล็อกถาวร:</b> <code>gemini-3.8-flash-tts</code> (<code>Puck</code> • SDK <code>v1beta</code> ดิบคลีน <code>tempo=1.0</code>) + ซับ <code>faster-whisper</code> + <b>Waveform Prosody Choreography</b> + BGM 6 มู้ด + <b>-14 LUFS</b>',
+        '• 🎥 <b>ภาพระดับ v10.0:</b> กล้อง 2.5D ไร้คัต (Infinite Canvas + Red-String) + <b>แผนที่ 3D เอียงกล้องโดรน &amp; แผนที่โบราณ</b> + <b>PDF Document Forensics</b> + <b>AI Vision Director QA</b>',
+        '• 🏛️ <b>โหมดประวัติศาสตร์:</b> ตรวจปี <code>พ.ศ.↔ค.ศ.</code> อัตโนมัติ + Chronology Scrubber + แยกชั้นภาพประวัติศาสตร์ 2.5D Parallax + อดีต vs ปัจจุบัน + BGM <code>chronicle / epic_history</code>',
+        '• 🧠 <b>Retention Physics:</b> จำลองกราฟคนปัดหนี 3 วิ + Hook A/B Scorer + ปก A/B + 5-Slide Carousel',
         '',
-        'แตะเลือกเมนูด้านล่าง หรือพิมพ์หัวข้อที่อยากสร้างได้เลยครับ:',
+        'แตะเลือกเมนูด้านล่าง หรือพิมพ์หัวข้อสืบสวน/ประวัติศาสตร์ที่อยากสร้างได้เลยครับ:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -277,7 +280,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
   if (section === 'projects') {
     const kb = new InlineKeyboard()
-      .text('🎞 HyperFrames v9.0', 'menu:hyperframes')
+      .text('🎞 HyperFrames v10.0', 'menu:hyperframes')
       .text('🎬 Shortfilm Studio', 'menu:shortfilm')
       .row()
       .text('🛍 Affiliate Studio', 'menu:affiliate')
@@ -292,7 +295,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '📁 <b>โปรเจกต์ใน Workspace (/home/antigravity)</b>',
-        '• <code>hyperframes-studio</code> — สารคดี v9.0 Pro Engine (🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) • ซับ faster-whisper • จบคำถามปลายเปิด)',
+        '• <code>hyperframes-studio</code> — สารคดี สารคดี v9.0 Pro Engine ประวัติศาสตร์ v10.0 Sovereign Engine (🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) • ซับ faster-whisper • จบคำถามปลายเปิด)',
         '• <code>video-toolkit</code> — Remotion, Motion Canvas, Revideo, Manim, MoviePy, Editly',
         '• <code>thai-shortfilm-studio</code> — หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→แนวทางแก้ไข)',
         '• <code>motion-infographic-affiliate</code> — คลิปขายสินค้า Affiliate 30 วิ (Output → Drive)',
@@ -402,19 +405,23 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:shortfilm:status':
       'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/thai-shortfilm-studio',
     'act:hyperframes:find_news':
-      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง Gemini 3.8 Flash TTS Puck (google-genai SDK v1beta temp=1 ## Transcript: ดิบคลีน tempo=1.0 ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมสูตรเล่าเรื่อง, มู้ด BGM (mystery/bartalk/tension/reveal), คำถามปลายเปิดปิดท้าย, 2–3 ตัวเลขจำติดหัว และไอเดียภาพ 3 แกน (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v10.0 Sovereign Engine (v10_engine/ ครบทั้ง 7 ระบบ • ล็อกเสียง google-genai gemini-3.8-flash-tts Puck v1beta ดิบคลีน tempo=1.0 + ซิงก์ซับ faster-whisper + Prosody Choreography + Retention Physics) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Hook A/B, มู้ด BGM, คำถามปลายเปิดปิดท้าย และหลักฐานชั้นต้นที่ดึงมาใช้ได้ (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:untold_facts':
-      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง Gemini 3.8 Flash TTS Puck (google-genai SDK v1beta temp=1 ## Transcript: ดิบคลีน tempo=1.0 ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมเหตุผลว่าทำไมยังไม่มีช่องไหนทำ, สูตรเล่าเรื่อง, มู้ด BGM, คำถามปลายเปิดชวนคอมเมนต์, 2–3 ตัวเลขจำติดหัวจากแหล่งจริง และไอเดียภาพ 3 แกน + แผนที่ Esri จริง (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v10.0 Sovereign Engine (v10_engine/ ครบทั้ง 7 ระบบ • กล้อง 2.5D ไร้คัต + แผนที่ 3D เอียงกล้องโดรน + PDF Forensics + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Hook A/B, แผนที่ 3D, คำถามปลายเปิด และ 2–3 ตัวเลขจำติดหัว (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+    'act:hyperframes:history_ideas':
+      'ใช้สกิล hyperframes-studio v10.0 โหมดสารคดีประวัติศาสตร์ (v10_engine/history_engine.py + map_3d_engine antique_parchment + Chronology Scrubber พ.ศ.↔ค.ศ. + 2.5D Parallax ภาพประวัติศาสตร์ + BGM chronicle/epic_history + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา 5 ไอเดีย "เรื่องจริงในประวัติศาสตร์ไทยและประวัติศาสตร์โลกที่คนส่วนใหญ่ไม่เคยรู้/ถูกเข้าใจผิด" (เช่น อยุธยา รัตนโกสินทร์ สงครามโลก หรือคดีประวัติศาสตร์) พร้อมปี พ.ศ./ค.ศ. ที่ตรวจสอบแล้ว, Hook A/B, หลักฐานจดหมายเหตุ/แผนที่โบราณ และคำถามปลายเปิดชวนคอมเมนต์ เพื่อให้ผู้ใช้เลือกสร้างต่อ',
+    'act:hyperframes:history_new':
+      'พร้อมสร้างสารคดีประวัติศาสตร์ตอนใหม่ด้วย hyperframes-studio v10.0 โหมด Historical Documentary Engine (9:16, 30fps, 1:00–1:35 นาที • ตรวจปี พ.ศ.↔ค.ศ. อัตโนมัติ, แถบ Chronology Scrubber, กล้อง 2.5D ไร้คัต, ภาพประวัติศาสตร์แยกชั้น 2.5D Parallax, แผนที่โบราณ 3D antique_parchment, เอกสารจดหมายเหตุไฮไลต์, เปรียบเทียบอดีต vs ปัจจุบัน, BGM chronicle/epic_history + เสียงล็อก 3.8 Puck ดิบคลีน + AI Vision Director QA) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์หรือยุคที่อยากเล่าได้เลย',
     'act:hyperframes:new_vertical':
-      'พร้อมสร้างตอนใหม่ด้วยสกิล hyperframes-studio v9.0 Pro Engine (9:16, 30fps, 1:00–1:35 นาที, ครบ 6 ระบบใน v9_engine/: 🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) ดิบคลีน (ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper ระดับเสี้ยววินาที + Verbatim Audio QC + Sidechain BGM 4 มู้ด + คลัง Foley SFX + -14 LUFS, แผนที่ไทย Esri จริง + Editorial Article Highlight + 16mm Grain + ภาพตัดแปะ 3 แกน + ป้ายที่มา, 7 Scene Templates + Auto-QA Gate, ปก A/B 3:4 Safe Zone + ซับ TikTok 410px + 5-Slide Carousel + Episode Tracker) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าวหรือเรื่องที่คนไม่เคยรู้ได้เลย',
+      'พร้อมสร้างตอนใหม่แนวตั้ง 9:16 ด้วยสกิล hyperframes-studio v10.0 Sovereign Engine (ครบทั้ง 7 ระบบใน v10_engine/: กล้อง 2.5D ไร้คัต Infinite Canvas + Waveform Prosody Choreography + แผนที่ 3D เอียงกล้องโดรน + Self-Healing AI Vision Director QA + Retention-Curve & Hook A/B + PDF Forensics + Historical Mode + เสียงล็อก 3.8 Puck ดิบคลีน + ซับ faster-whisper + ปก A/B + 5-Slide Carousel) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าว เรื่องลับ หรือเรื่องประวัติศาสตร์ที่อยากทำได้เลย',
     'act:hyperframes:new_landscape':
-      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v9.0 Pro Engine (30fps, 1:00–1:35 นาที, Broadcast Audio -14 LUFS, แผนที่ Esri จริง + Editorial Highlight + ภาพตัดแปะ 3 แกน + คำถามปลายเปิดปิดท้าย) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าวหรือเรื่องที่ต้องการเล่าได้เลย',
+      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v10.0 Sovereign Engine (30fps, 1:00–1:35 นาที, กล้อง 2.5D ไร้คัต, แผนที่ 3D, Prosody Choreography, Vision Director QA, Broadcast Audio -14 LUFS) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อที่ต้องการเล่าได้เลย',
     'act:hyperframes:embed_cover':
       'แสดงรายการไฟล์ MP4 ล่าสุดใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/hook_cover_lab.py สร้างปก A/B 9:16 (พร้อมตรวจกรอบ 3:4 Safe Zone) ฝังลงคลิปไหน + กล่อง 1-Tap Copy (Title + 5 Hashtags)',
     'act:hyperframes:carousel':
       'แสดงรายการตอนที่มีใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/carousel_gen.py แตกตอนไหนเป็นภาพ Editorial Carousel 5 สไลด์ (4:5 สำหรับ TikTok Photo / IG / FB) พร้อมส่งเข้า Telegram และ Google Drive',
     'act:hyperframes:upgrade_existing':
-      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v9.0 Pro Engine (Broadcast Audio -14 LUFS + คลัง SFX/BGM 4 มู้ด + แผนที่ Esri จริง + Editorial Highlight + ปก A/B)',
+      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v10.0 Sovereign Engine (กล้อง 2.5D ไร้คัต + Prosody Choreography + แผนที่ 3D + Vision Director QA + เสียงล็อก 3.8 Puck ดิบคลีน)',
     'act:hyperframes:tracker':
       'รัน python3 /home/antigravity/shc08032545/hyperframes-studio/v9_engine/episode_tracker.py summary แล้วสรุปตารางสถิติ EP.01 ถึงตอนล่าสุด (จำนวนตอน แยกตามสูตรเล่าเรื่อง ความยาวเฉลี่ย ยอดวิว/คอมเมนต์ที่มี) พร้อมบอกวิธีพิมพ์อัปเดตยอดวิวจริงของแต่ละตอนเพื่อวิเคราะห์สูตรที่ปังที่สุด',
     'act:hyperframes:list':
