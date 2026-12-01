@@ -15,7 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลักเลือกใช้งาน Project' },
-  { command: 'hyperframes', description: '🎞 สารคดี v9.0 (เสียง 2 Puck • ซับ Whisper)' },
+  { command: 'hyperframes', description: '🎞 สารคดี v9.0 (3.8 Puck • ซับ Whisper)' },
   { command: 'quota', description: '🔋 เช็ก Quota API เสียง & Antigravity' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→ทางออก)' },
   { command: 'affiliate', description: '🛍 ทำคลิป Affiliate 30 วิ (เก็บลง Drive)' },
@@ -53,7 +53,7 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎞 HyperFrames v9.0 (เสียง 2 Puck)', 'menu:hyperframes')
+    .text('🎞 HyperFrames v9.0 (3.8 Puck)', 'menu:hyperframes')
     .row()
     .text('🔋 เช็ก Quota API เสียง & Antigravity', 'menu:quota')
     .row()
@@ -241,7 +241,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '🎞 <b>HyperFrames Studio v9.0 — Pro Documentary Engine</b>',
-        '• เสียงหลักประจำช่อง: <b>🔒 เสียง 2 Gemini 2.5 Flash TTS (Puck ดิบคลีน)</b> + <b>ซิงก์ซับ faster-whisper</b> + Sidechain BGM 4 มู้ด + <b>-14 LUFS</b>',
+        '• เสียงหลักประจำช่อง: <b>🔒 Gemini 3.8 Flash TTS (Puck • SDK v1beta ดิบคลีน)</b> + <b>ซิงก์ซับ faster-whisper</b> + Sidechain BGM 4 มู้ด + <b>-14 LUFS</b>',
         '• ภาพระดับ Vox: <b>แผนที่ไทย Esri จริง</b> + <b>Editorial Article Highlight</b> + 16mm Grain + <b>ภาพตัดแปะ 3 แกน</b> + ป้ายที่มา',
         '• ระบบผลิตไว: <b>7 Scene Templates + Auto-QA & Verbatim Audio QC</b> + ปก A/B (3:4 Safe Zone) + ซับ TikTok (410px)',
         '• ครบทุกช่องทาง: <b>MP4 30fps + ปก 9:16 + 5-Slide Carousel + Episode Analytics Tracker</b>',
@@ -266,7 +266,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
       text: [
         '🔋 <b>เช็กโควตา API & Antigravity</b>',
         '',
-        '• <b>🎙️ Google AI Studio API:</b> ทดสอบยิงจริงแบบเบาที่สุดเพื่อตรวจว่า <b>🔒 เสียง 2 Gemini 2.5 Flash TTS (Puck หลัก)</b> + Gemini 3.8 Flash TTS (สำรอง) และ <b>Gemini Flash</b> ยังใช้งานได้หรือไม่ + นับรอบวันนี้ + ลิงก์กราฟ Usage จริง',
+        '• <b>🎙️ Google AI Studio API:</b> ทดสอบยิงจริงแบบเบาที่สุดเพื่อตรวจว่า <b>🔒 Gemini 3.8 Flash TTS (Puck หลัก • v1beta)</b> + 3.8 Lite (สำรอง) และ <b>Gemini Flash</b> ยังใช้งานได้หรือไม่ + นับรอบวันนี้ + ลิงก์กราฟ Usage จริง',
         '• <b>🌐 Antigravity Web & VM:</b> ตรวจสถานะโมเดลที่เลือก, โควตาเครื่องมือในแชท, พื้นที่ดิสก์/RAM และลิงก์เช็กแถบ Quota บนหน้าเว็บ Antigravity',
         '',
         'แตะเลือกหัวข้อที่ต้องการตรวจสอบได้เลยครับ:',
@@ -292,7 +292,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '📁 <b>โปรเจกต์ใน Workspace (/home/antigravity)</b>',
-        '• <code>hyperframes-studio</code> — สารคดี v9.0 Pro Engine (🔒 เสียง 2 Gemini 2.5 Flash TTS Puck • ซับ faster-whisper • จบคำถามปลายเปิด)',
+        '• <code>hyperframes-studio</code> — สารคดี v9.0 Pro Engine (🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) • ซับ faster-whisper • จบคำถามปลายเปิด)',
         '• <code>video-toolkit</code> — Remotion, Motion Canvas, Revideo, Manim, MoviePy, Editly',
         '• <code>thai-shortfilm-studio</code> — หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→แนวทางแก้ไข)',
         '• <code>motion-infographic-affiliate</code> — คลิปขายสินค้า Affiliate 30 วิ (Output → Drive)',
@@ -402,11 +402,11 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:shortfilm:status':
       'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/thai-shortfilm-studio',
     'act:hyperframes:find_news':
-      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง 2 Gemini 2.5 Flash TTS Puck ดิบคลีน ไม่ผ่าน rubberband + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมสูตรเล่าเรื่อง, มู้ด BGM (mystery/bartalk/tension/reveal), คำถามปลายเปิดปิดท้าย, 2–3 ตัวเลขจำติดหัว และไอเดียภาพ 3 แกน (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง Gemini 3.8 Flash TTS Puck (google-genai SDK v1beta temp=1 ## Transcript: ดิบคลีน tempo=1.0 ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมสูตรเล่าเรื่อง, มู้ด BGM (mystery/bartalk/tension/reveal), คำถามปลายเปิดปิดท้าย, 2–3 ตัวเลขจำติดหัว และไอเดียภาพ 3 แกน (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:untold_facts':
-      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง 2 Gemini 2.5 Flash TTS Puck ดิบคลีน ไม่ผ่าน rubberband + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมเหตุผลว่าทำไมยังไม่มีช่องไหนทำ, สูตรเล่าเรื่อง, มู้ด BGM, คำถามปลายเปิดชวนคอมเมนต์, 2–3 ตัวเลขจำติดหัวจากแหล่งจริง และไอเดียภาพ 3 แกน + แผนที่ Esri จริง (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v9.0 Pro Engine (Adaptive Storytelling • ล็อกเสียง Gemini 3.8 Flash TTS Puck (google-genai SDK v1beta temp=1 ## Transcript: ดิบคลีน tempo=1.0 ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper + Broadcast Mastering -14 LUFS) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อมเหตุผลว่าทำไมยังไม่มีช่องไหนทำ, สูตรเล่าเรื่อง, มู้ด BGM, คำถามปลายเปิดชวนคอมเมนต์, 2–3 ตัวเลขจำติดหัวจากแหล่งจริง และไอเดียภาพ 3 แกน + แผนที่ Esri จริง (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:new_vertical':
-      'พร้อมสร้างตอนใหม่ด้วยสกิล hyperframes-studio v9.0 Pro Engine (9:16, 30fps, 1:00–1:35 นาที, ครบ 6 ระบบใน v9_engine/: 🔒 เสียง 2 Gemini 2.5 Flash TTS Puck ดิบคลีน (ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper ระดับเสี้ยววินาที + Verbatim Audio QC + Sidechain BGM 4 มู้ด + คลัง Foley SFX + -14 LUFS, แผนที่ไทย Esri จริง + Editorial Article Highlight + 16mm Grain + ภาพตัดแปะ 3 แกน + ป้ายที่มา, 7 Scene Templates + Auto-QA Gate, ปก A/B 3:4 Safe Zone + ซับ TikTok 410px + 5-Slide Carousel + Episode Tracker) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าวหรือเรื่องที่คนไม่เคยรู้ได้เลย',
+      'พร้อมสร้างตอนใหม่ด้วยสกิล hyperframes-studio v9.0 Pro Engine (9:16, 30fps, 1:00–1:35 นาที, ครบ 6 ระบบใน v9_engine/: 🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) ดิบคลีน (ไม่ผ่าน rubberband) + ซิงก์ซับ faster-whisper ระดับเสี้ยววินาที + Verbatim Audio QC + Sidechain BGM 4 มู้ด + คลัง Foley SFX + -14 LUFS, แผนที่ไทย Esri จริง + Editorial Article Highlight + 16mm Grain + ภาพตัดแปะ 3 แกน + ป้ายที่มา, 7 Scene Templates + Auto-QA Gate, ปก A/B 3:4 Safe Zone + ซับ TikTok 410px + 5-Slide Carousel + Episode Tracker) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าวหรือเรื่องที่คนไม่เคยรู้ได้เลย',
     'act:hyperframes:new_landscape':
       'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v9.0 Pro Engine (30fps, 1:00–1:35 นาที, Broadcast Audio -14 LUFS, แผนที่ Esri จริง + Editorial Highlight + ภาพตัดแปะ 3 แกน + คำถามปลายเปิดปิดท้าย) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าวหรือเรื่องที่ต้องการเล่าได้เลย',
     'act:hyperframes:embed_cover':
@@ -434,11 +434,11 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:gdrive:status': 'สถานะ Google drive',
     'act:gdrive:recent': 'แสดงไฟล์ที่อัปเดตล่าสุด 10 รายการใน Google Drive',
     'act:quota:google_ai_studio':
-      'รันคำสั่ง python3 /home/antigravity/shc08032545/antigravity-telegram-bridge/scripts/check_quota.py --google แล้วสรุปผลแบบกระชับชัดเจนเป็นภาษาไทย (ห้ามพิมพ์ API Key เด็ดขาด!) ว่า Google AI Studio 🔒 เสียง 2 (gemini-2.5-flash-preview-tts หลัก • Puck) / gemini-3.8-flash-tts สำรอง และ Gemini 2.5 Flash ยังเจนเสียง/ใช้งานได้อีกไหม วันนี้เจนไปแล้วกี่รอบ พร้อมแนบลิงก์ https://aistudio.google.com/usage ให้ผู้ใช้ดูกราฟโควตาจริง',
+      'รันคำสั่ง python3 /home/antigravity/shc08032545/antigravity-telegram-bridge/scripts/check_quota.py --google แล้วสรุปผลแบบกระชับชัดเจนเป็นภาษาไทย (ห้ามพิมพ์ API Key เด็ดขาด!) ว่า Google AI Studio 🔒 Gemini 3.8 Flash TTS (gemini-3.8-flash-tts หลัก • Puck v1beta / gemini-3.8-flash-lite-tts สำรอง) และ Gemini 2.5 Flash ยังเจนเสียง/ใช้งานได้อีกไหม วันนี้เจนไปแล้วกี่รอบ พร้อมแนบลิงก์ https://aistudio.google.com/usage ให้ผู้ใช้ดูกราฟโควตาจริง',
     'act:quota:antigravity_web':
       'รันคำสั่ง python3 /home/antigravity/shc08032545/antigravity-telegram-bridge/scripts/check_quota.py --antigravity แล้วสรุปสถานะโมเดลที่เลือก พื้นที่ดิสก์/RAM ของ VM โควตาเครื่องมือในแชท (เช่น generate_image) และอธิบายตรงไปตรงมาว่าแถบ Quota บัญชีบนหน้าเว็บ Antigravity ต้องดูโดยตรงในหน้าเว็บของเบราว์เซอร์ผู้ใช้ (VM ไม่สามารถดึง session หน้าเว็บผู้ใช้ได้)',
     'act:quota:all':
-      'รันคำสั่ง python3 /home/antigravity/shc08032545/antigravity-telegram-bridge/scripts/check_quota.py --all แล้วสรุปทั้งผลตรวจ Google AI Studio API (เสียง 2 Gemini 2.5 Flash TTS Puck หลัก เจนเสียงได้ไหม/วันนี้ใช้ไปกี่รอบ + ลิงก์ aistudio.google.com/usage) และสถานะ Antigravity/VM แบบครบถ้วนกระชับเป็นภาษาไทย (ห้ามพิมพ์ API Key เด็ดขาด!)',
+      'รันคำสั่ง python3 /home/antigravity/shc08032545/antigravity-telegram-bridge/scripts/check_quota.py --all แล้วสรุปทั้งผลตรวจ Google AI Studio API (Gemini 3.8 Flash TTS Puck หลัก เจนเสียงได้ไหม/วันนี้ใช้ไปกี่รอบ + ลิงก์ aistudio.google.com/usage) และสถานะ Antigravity/VM แบบครบถ้วนกระชับเป็นภาษาไทย (ห้ามพิมพ์ API Key เด็ดขาด!)',
     'act:news:us': 'ข่าวหุ้นอเมริกาวันนี้',
     'act:news:th': 'ข่าวไทยวันนี้',
     'act:news:nvda': 'ข่าว nvda ล่าสุด',
