@@ -3,6 +3,7 @@ import {
   escapeHtml,
   markdownToTelegramHtml,
   splitMarkdownForTelegram,
+  stripTelegramHtml,
   TELEGRAM_MAX_LENGTH,
 } from '../src/telegram/formatter.js';
 
@@ -80,5 +81,31 @@ describe('formatter', () => {
     }
 
     expect(chunks[1]?.startsWith('```typescript')).toBe(true);
+  });
+
+  it('preserves valid balanced Telegram HTML tags without double-escaping entities', () => {
+    const input = [
+      '🏛️ <b>EP.13 (v10.0 โหมดประวัติศาสตร์)</b>',
+      '• <b>เสียงล็อก:</b> <code>108.7 วิ</code> • Master QC <b><code>10/10</code></b>',
+      '• ⚡ <b>ซิงก์ซับ &amp; Prosody:</b> <code>faster-whisper</code>',
+      '• <a href="https://example.com">เปิดลิงก์</a>',
+      '• code span stays escaped: `<b>literal</b>` and <script>x</script>',
+    ].join('\n');
+
+    const html = markdownToTelegramHtml(input);
+    expect(html).toContain('<b>EP.13 (v10.0 โหมดประวัติศาสตร์)</b>');
+    expect(html).toContain('<b><code>10/10</code></b>');
+    expect(html).toContain('<b>ซิงก์ซับ &amp; Prosody:</b>');
+    expect(html).not.toContain('&amp;amp;');
+    expect(html).not.toContain('&lt;b&gt;EP.13');
+    expect(html).toContain('<a href="https://example.com">เปิดลิงก์</a>');
+    expect(html).toContain('<code>&lt;b&gt;literal&lt;/b&gt;</code>');
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
+  });
+
+  it('strips Telegram HTML tags cleanly for plain-text fallback', () => {
+    expect(
+      stripTelegramHtml('<b>หัวข้อ &amp; สรุป:</b> <code>10/10</code>'),
+    ).toBe('หัวข้อ & สรุป: 10/10');
   });
 });

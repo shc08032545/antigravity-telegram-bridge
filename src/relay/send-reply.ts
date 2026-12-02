@@ -4,6 +4,7 @@ import { loadConfig, resolveBotToken } from '../config.js';
 import {
   markdownToTelegramHtml,
   splitMarkdownForTelegram,
+  stripTelegramHtml,
   TELEGRAM_MAX_LENGTH,
 } from '../telegram/formatter.js';
 import { buildMainMenu, buildModelMenu } from './menu.js';
@@ -144,7 +145,7 @@ async function main(): Promise<void> {
             await api.editMessageText(
               args.chatId,
               args.editMessageId,
-              chunk.slice(0, TELEGRAM_MAX_LENGTH),
+              stripTelegramHtml(chunk).slice(0, TELEGRAM_MAX_LENGTH),
             );
             continue;
           } catch {
@@ -156,17 +157,24 @@ async function main(): Promise<void> {
       try {
         await api.sendMessage(args.chatId, html, { parse_mode: 'HTML' });
       } catch {
-        await api.sendMessage(args.chatId, chunk.slice(0, TELEGRAM_MAX_LENGTH));
+        await api.sendMessage(
+          args.chatId,
+          stripTelegramHtml(chunk).slice(0, TELEGRAM_MAX_LENGTH),
+        );
       }
     }
   }
 
   if (args.photo) {
-    await api.sendPhoto(args.chatId, new InputFile(args.photo));
+    await api.sendPhoto(args.chatId, new InputFile(args.photo), {
+      caption: args.caption,
+    });
   }
 
   if (args.document) {
-    await api.sendDocument(args.chatId, new InputFile(args.document));
+    await api.sendDocument(args.chatId, new InputFile(args.document), {
+      caption: args.caption,
+    });
   }
 
   if (args.video) {

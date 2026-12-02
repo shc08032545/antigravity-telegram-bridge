@@ -14,9 +14,129 @@ function escapeHtmlAttr(url: string): string {
   return escapeHtml(url).replaceAll('"', '&quot;');
 }
 
+const SIMPLE_TG_TAGS = new Set([
+  'b',
+  'strong',
+  'i',
+  'em',
+  'u',
+  'ins',
+  's',
+  'strike',
+  'del',
+  'code',
+  'pre',
+  'blockquote',
+  'tg-spoiler',
+]);
+
+interface MatchedTagToken {
+  start: number;
+  end: number;
+  replacement: string;
+}
+
+/**
+ * Finds balanced Telegram-supported HTML tags in non-code text and replaces
+ * them with placeholder tokens so they render as formatting instead of
+ * escaping into literal `<b>...</b>` text. Unmatched or unsupported tags
+ * (such as `<script>`) are left untouched so escapeHtml escapes them safely.
+ */
+function preserveBalancedTelegramHtml(
+  input: string,
+  htmlTokens: string[],
+): { text: string; preservedCount: number } {
+  const tagRegex =
+    /<(\/)?(b|strong|i|em|u|ins|s|strike|del|code|pre|blockquote|tg-spoiler|a)(\s+[^<>]*)?>/gi;
+
+  interface OpenEntry {
+    tag: string;
+    start: number;
+    end: number;
+    openHtml: string;
+  }
+
+  const stack: OpenEntry[] = [];
+  const matched: MatchedTagToken[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = tagRegex.exec(input)) !== null) {
+    const isClosing = Boolean(match[1]);
+    const tag = (match[2] ?? '').toLowerCase();
+    const rawAttrs = (match[3] ?? '').trim();
+    const start = match.index;
+    const end = match.index + match[0].length;
+
+    if (!isClosing) {
+      let openHtml: string | null = null;
+      if (tag === 'a') {
+        const hrefMatch = rawAttrs.match(/^href=(?:"(https?:\/\/[^"\s]+)"|'(https?:\/\/[^'\s]+)')$/i);
+        const url = hrefMatch?.[1] ?? hrefMatch?.[2];
+        if (url) {
+          openHtml = `<a href="${escapeHtmlAttr(url)}">`;
+        }
+      } else if (tag === 'code' && rawAttrs) {
+        const langMatch = rawAttrs.match(/^class=(?:"language-([a-zA-Z0-9_+-]+)"|'language-([a-zA-Z0-9_+-]+)')$/i);
+        const lang = langMatch?.[1] ?? langMatch?.[2];
+        if (lang) {
+          openHtml = `<code class="language-${escapeHtmlAttr(lang)}">`;
+        }
+      } else if (SIMPLE_TG_TAGS.has(tag) && !rawAttrs) {
+        openHtml = `<${tag}>`;
+      }
+
+      if (openHtml) {
+        stack.push({ tag, start, end, openHtml });
+      }
+    } else if (!rawAttrs) {
+      // Match the most recent unclosed tag of the same name only if properly nested
+      const top = stack[stack.length - 1];
+      if (top && top.tag === tag) {
+        stack.pop();
+        matched.push({ start: top.start, end: top.end, replacement: top.openHtml });
+        matched.push({ start, end, replacement: `</${tag}>` });
+      }
+    }
+  }
+
+  if (matched.length === 0) {
+    return { text: input, preservedCount: 0 };
+  }
+
+  matched.sort((a, b) => a.start - b.start);
+  let out = '';
+  let cursor = 0;
+  for (const item of matched) {
+    if (item.start < cursor) continue;
+    out += input.slice(cursor, item.start);
+    const token = `\u0000TGHTML_${htmlTokens.length}\u0000`;
+    htmlTokens.push(item.replacement);
+    out += token;
+    cursor = item.end;
+  }
+  out += input.slice(cursor);
+  return { text: out, preservedCount: matched.length / 2 };
+}
+
+/**
+ * Strips Telegram HTML tags and decodes basic entities for clean plain-text fallbacks.
+ */
+export function stripTelegramHtml(text: string): string {
+  return text
+    .replace(
+      /<\/?(?:b|strong|i|em|u|ins|s|strike|del|code|pre|blockquote|tg-spoiler|a)(?:\s+[^<>]*)?>/gi,
+      '',
+    )
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"');
+}
+
 /**
  * Formats inline Markdown (code, bold, italic, strikethrough, links)
- * into Telegram-compatible HTML.
+ * into Telegram-compatible HTML, while also preserving valid Telegram HTML tags
+ * if the caller already formatted parts of the message in HTML.
  */
 function formatInlineMarkdown(raw: string): string {
   const inlineCodeTokens: string[] = [];
@@ -40,6 +160,22 @@ function formatInlineMarkdown(raw: string): string {
       return token;
     },
   );
+
+  // Preserve already-valid balanced Telegram HTML tags (e.g. <b>, <code>, <a>)
+  // so callers passing Telegram HTML never leak literal <> into the chat.
+  const htmlTokens: string[] = [];
+  const preserved = preserveBalancedTelegramHtml(text, htmlTokens);
+  text = preserved.text;
+
+  // Avoid double-escaping already-escaped entities (e.g. &amp; -> &amp;amp;)
+  // when the input already uses Telegram HTML.
+  if (preserved.preservedCount > 0) {
+    text = text
+      .replaceAll('&amp;', '&')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&quot;', '"');
+  }
 
   // Escape remaining raw HTML entities.
   text = escapeHtml(text);
@@ -66,6 +202,11 @@ function formatInlineMarkdown(raw: string): string {
 
   // Italic (*text*) - avoid matching list bullets or intra-word underscores
   text = text.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>');
+
+  // Restore preserved Telegram HTML tags
+  text = text.replace(/\u0000TGHTML_(\d+)\u0000/g, (_m, idx: string) => {
+    return htmlTokens[Number(idx)] ?? '';
+  });
 
   // Restore links
   text = text.replace(/\u0000LINK_(\d+)\u0000/g, (_m, idx: string) => {
