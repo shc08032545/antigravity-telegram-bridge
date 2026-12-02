@@ -374,6 +374,7 @@ async function pollBot(
         '/news': 'news',
         '/shortfilm': 'shortfilm',
         '/hyperframes': 'hyperframes',
+        '/history': 'history_studio',
         '/projects': 'projects',
       };
 

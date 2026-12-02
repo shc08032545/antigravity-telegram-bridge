@@ -16,6 +16,7 @@ export interface MenuScreen {
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
   { command: 'hyperframes', description: '🎞 สารคดี v10.0' },
+  { command: 'history', description: '🏛️ History AI 20 ฉาก' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI' },
   { command: 'affiliate', description: '🛍 คลิป Affiliate' },
   { command: 'quota', description: '🔋 เช็กโควตา API' },
@@ -48,7 +49,8 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎞 สารคดี v10.0 (HyperFrames)', 'menu:hyperframes')
+    .text('🎞 สารคดี v10.0', 'menu:hyperframes')
+    .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
     .row()
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
@@ -71,6 +73,30 @@ export function buildMainMenu(): MenuScreen {
 export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'main') {
     return buildMainMenu();
+  }
+
+  if (section === 'history_studio') {
+    const kb = new InlineKeyboard()
+      .text('💡 5 ไอเดียประวัติศาสตร์', 'act:history_studio:ideas')
+      .text('📜 สร้างตอนใหม่ (Pre-Flight)', 'act:history_studio:new')
+      .row()
+      .text('🖥️ สร้าง Dashboard 9 แท็บ', 'act:history_studio:dashboard')
+      .text('⏱ ซิงก์ซับ Whisper', 'act:history_studio:sync_subs')
+      .row()
+      .text('📂 ดูตอนในเครื่อง', 'act:history_studio:list')
+      .text('🔄 Git Pull ล่าสุด', 'act:history_studio:pull')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🏛️ <b>History AI Production Studio (20 ฉาก)</b>',
+        'ชุดโปรดักชัน 11 ไฟล์ • Pre-Flight Fact-Check • Storyboard 2×2 • S2V • Dashboard 9 แท็บ',
+        '',
+        'เลือกขั้นตอน หรือพิมพ์หัวข้อประวัติศาสตร์ที่อยากสร้างได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
   }
 
   if (section === 'hyperframes') {
@@ -312,7 +338,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '📁 <b>โปรเจกต์ใน Workspace</b>',
-        '• <code>hyperframes-studio</code> (v10.0)',
+        '• <code>hyperframes-studio</code> (v10.0) • <code>history-ai-production-studio</code> (20 ฉาก)',
         '• <code>thai-shortfilm-studio</code> • <code>motion-infographic-affiliate</code>',
         '• <code>TradingAgents</code> • <code>antigravity-telegram-bridge</code>',
       ].join('\n'),
@@ -388,6 +414,18 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:history_studio:ideas':
+      'ใช้ระบบ /home/antigravity/shc08032545/history-ai-production-studio (อ่านกฎจาก .agents/rules/pre_flight_check.md และ .agents/skills/history-script-generator/SKILL.md) ค้นหาและเสนอ 5 ไอเดียสารคดีประวัติศาสตร์ 9:16 (20 ฉากตามจังหวะคำพูด) ที่ข้อมูลหลักฐานตรวจสอบได้จริง ภาพสวยสมจริงระดับภาพยนตร์ และมีคำถามชวนถก (Dilemma CTA) เพื่อให้ผู้ใช้เลือกทำ Pre-Flight Plan Check ต่อ',
+    'act:history_studio:new':
+      'พร้อมเริ่มผลิตตอนใหม่ด้วยโปรเจกต์ /home/antigravity/shc08032545/history-ai-production-studio (มาตรฐาน 20 ฉาก speech-driven • 11 ไฟล์ต่อตอน • อ้างอิง .agents/rules/pre_flight_check.md, history_prompt_override.md, video_prompt_pro.md และ .agents/skills/history-script-generator/SKILL.md + video-prompt-pro/SKILL.md) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์ที่ต้องการ เพื่อเริ่มด่าน Pre-Flight Plan Check (Fact-Check + โครง 20 ฉาก) ให้ผู้ใช้ตรวจอนุมัติก่อนเขียนไฟล์ชุดเต็ม 11 ไฟล์',
+    'act:history_studio:dashboard':
+      'ตรวจสอบโฟลเดอร์ตอนที่มีใน /home/antigravity/shc08032545/history-ai-production-studio แล้วถามหรือรัน python3 .agents/skills/history-script-generator/scripts/build_dashboard.py เพื่อสร้าง dashboard.html 9 แท็บพร้อมส่งไฟล์/ลิงก์ให้ผู้ใช้',
+    'act:history_studio:sync_subs':
+      'ตรวจสอบโฟลเดอร์ตอนที่มีไฟล์เสียงใน /home/antigravity/shc08032545/history-ai-production-studio แล้วรัน python3 .agents/skills/history-script-generator/scripts/sync_subs.py (Whisper dead-air trim) เพื่อสร้าง subtitles.srt ที่ซิงก์เสียงเป๊ะ 5–7 คำ/บรรทัด',
+    'act:history_studio:list':
+      'แสดงรายการโฟลเดอร์ตอน สกิล กฎ และไฟล์ล่าสุดใน /home/antigravity/shc08032545/history-ai-production-studio พร้อมสถานะ git commit ล่าสุด',
+    'act:history_studio:pull':
+      'รัน git -C /home/antigravity/shc08032545/history-ai-production-studio pull --ff-only แล้วสรุป commit และไฟล์ที่อัปเดตล่าสุดเป็นภาษาไทย',
     'act:affiliate:start':
       'พร้อมเริ่มโปรเจกต์ใหม่ด้วย skill motion-infographic-affiliate v2.9 (Output เก็บลง Google Drive โฟลเดอร์ 1DaX-ltIh5DHTt-qGrK3rRZxmdz-M5nXW) — แนะนำสั้นๆ ให้ผู้ใช้ส่งรูป/ข้อมูลสินค้าและเลือก YES VIDEO หรือ NO VIDEO',
     'act:affiliate:drive':
