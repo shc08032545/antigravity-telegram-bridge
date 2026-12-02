@@ -14,17 +14,12 @@ export interface MenuScreen {
  * across both Direct Relay and Always-Online Standby Daemon modes.
  */
 export const BOT_COMMANDS = [
-  { command: 'menu', description: '🏠 เมนูหลักเลือกใช้งาน Project' },
-  { command: 'hyperframes', description: '🎞 สารคดี v10.0 (2.5D + ประวัติศาสตร์)' },
-  { command: 'quota', description: '🔋 เช็ก Quota API เสียง & Antigravity' },
-  { command: 'shortfilm', description: '🎬 หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→ทางออก)' },
-  { command: 'affiliate', description: '🛍 ทำคลิป Affiliate 30 วิ (เก็บลง Drive)' },
-  { command: 'analyze', description: '📊 วิเคราะห์หุ้น (เช่น /analyze NVDA)' },
-  { command: 'news', description: '📰 ข่าวหุ้นอเมริกา & ข่าวไทยวันนี้' },
-  { command: 'drive', description: '☁️ เช็กสถานะและไฟล์ Google Drive' },
-  { command: 'projects', description: '📁 จัดการโปรเจกต์ใน Workspace' },
-  { command: 'model', description: '🧠 เลือก Model (Antigravity / Gemini)' },
-  { command: 'status', description: '🟢 เช็กสถานะระบบ Direct Relay' },
+  { command: 'menu', description: '🏠 เมนูหลัก' },
+  { command: 'hyperframes', description: '🎞 สารคดี v10.0' },
+  { command: 'shortfilm', description: '🎬 หนังสั้น AI' },
+  { command: 'affiliate', description: '🛍 คลิป Affiliate' },
+  { command: 'quota', description: '🔋 เช็กโควตา API' },
+  { command: 'status', description: '⚙️ สถานะ & ตั้งค่า' },
 ];
 
 /**
@@ -53,29 +48,21 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎞 HyperFrames v10.0 (2.5D + ประวัติศาสตร์)', 'menu:hyperframes')
+    .text('🎞 สารคดี v10.0 (HyperFrames)', 'menu:hyperframes')
     .row()
-    .text('🔋 เช็ก Quota API เสียง & Antigravity', 'menu:quota')
+    .text('🎬 หนังสั้น AI', 'menu:shortfilm')
+    .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
     .row()
-    .text('🎬 หนังสั้น AI (สาเหตุ→หักมุม→ทางออก)', 'menu:shortfilm')
+    .text('📊 หุ้น & ข่าว', 'menu:market')
+    .text('🔋 เช็กโควตา', 'menu:quota')
     .row()
-    .text('🛍 Affiliate Studio (30 วิ → Drive)', 'menu:affiliate')
-    .row()
-    .text('📊 วิเคราะห์หุ้น', 'menu:trading')
-    .text('📰 ข่าว & ตลาดวันนี้', 'menu:news')
-    .row()
-    .text('☁️ Google Drive', 'menu:gdrive')
-    .text('🐙 GitHub & Repos', 'menu:github')
-    .row()
-    .text('📁 Workspace & Toolkit', 'menu:projects')
-    .text('⚙️ สถานะ & โหมด', 'menu:system');
+    .text('☁️ Drive & ไฟล์', 'menu:tools')
+    .text('⚙️ ตั้งค่า', 'menu:system');
 
   return {
     text: [
-      '🏠 <b>Antigravity — เมนูหลัก</b>',
-      '',
-      'เลือกโปรเจกต์หรือเครื่องมือที่ต้องการใช้งานได้เลยครับ:',
-      '<i>(หรือพิมพ์คำสั่ง / ส่งรูป / ส่งไฟล์มาได้ตลอดเวลา)</i>',
+      '🏠 <b>เมนูหลัก</b>',
+      'เลือกหมวดที่ต้องการ หรือพิมพ์/ส่งไฟล์มาได้เลยครับ:',
     ].join('\n'),
     reply_markup: kb,
   };
@@ -84,6 +71,132 @@ export function buildMainMenu(): MenuScreen {
 export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'main') {
     return buildMainMenu();
+  }
+
+  if (section === 'hyperframes') {
+    const kb = new InlineKeyboard()
+      .text('🏛️ ไอเดียประวัติศาสตร์', 'act:hyperframes:history_ideas')
+      .text('🇹🇭 เรื่องลับไทย', 'act:hyperframes:untold_facts')
+      .row()
+      .text('🔎 ข่าวร้อนวันนี้', 'act:hyperframes:find_news')
+      .text('🎬 สร้างตอนใหม่', 'act:hyperframes:new_vertical')
+      .row()
+      .text('🖼️ ปก / สไลด์ / 16:9', 'menu:hf_extras')
+      .text('📂 ไฟล์ & สถิติ', 'menu:hf_files')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🎞 <b>HyperFrames Studio v10.0</b>',
+        'เสียง <code>3.8 Puck</code> • ซับ <code>faster-whisper</code> • กล้อง 2.5D • แผนที่ 3D',
+        '',
+        'แตะเลือกด้านล่าง หรือพิมพ์หัวข้อส่งมาได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'hf_extras') {
+    const kb = new InlineKeyboard()
+      .text('📜 ตอนประวัติศาสตร์ 9:16', 'act:hyperframes:history_new')
+      .text('🖥 YouTube 16:9', 'act:hyperframes:new_landscape')
+      .row()
+      .text('🖼️ ทำปก A/B', 'act:hyperframes:embed_cover')
+      .text('📑 สไลด์ Carousel', 'act:hyperframes:carousel')
+      .row()
+      .text('⚡ อัปเกรดคลิปเก่า → v10.0', 'act:hyperframes:upgrade_existing')
+      .row()
+      .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
+
+    return {
+      text: [
+        '🖼️ <b>เครื่องมือเสริม HyperFrames v10.0</b>',
+        'เลือกโหมดสร้างเพิ่ม ทำปก แตกสไลด์ หรืออัปเกรดตอนเก่า:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'hf_files') {
+    const kb = new InlineKeyboard()
+      .text('📊 สถิติ EP Tracker', 'act:hyperframes:tracker')
+      .text('🔋 โควตาเสียง', 'act:quota:google_ai_studio')
+      .row()
+      .text('📂 คลิปในเครื่อง', 'act:hyperframes:list')
+      .text('☁️ ไฟล์ใน Drive', 'act:hyperframes:drive')
+      .row()
+      .text('🧰 Video Toolkit', 'act:hyperframes:toolkit')
+      .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
+
+    return {
+      text: [
+        '📂 <b>ไฟล์ &amp; สถิติ HyperFrames</b>',
+        'ดูรายการตอน สถิติยอดวิว ไฟล์ใน Drive หรือเช็กโควตาเสียง:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'shortfilm') {
+    const kb = new InlineKeyboard()
+      .text('💡 ไอเดียข่าวจริงใหม่', 'act:shortfilm:new_idea')
+      .text('📋 เช็กลิสต์ตอน', 'act:shortfilm:checklist')
+      .row()
+      .text('☁️ ไฟล์ใน Drive', 'act:shortfilm:drive')
+      .text('📁 ไฟล์ในเครื่อง', 'act:shortfilm:status')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🎬 <b>หนังสั้น AI (15 ฉาก • 9:16)</b>',
+        'โครงสร้างข่าวจริง: สาเหตุ → หักมุม → แนวทางแก้ไข',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'affiliate') {
+    const kb = new InlineKeyboard()
+      .text('🎬 เริ่มทำคลิปสินค้าใหม่', 'act:affiliate:start')
+      .row()
+      .text('☁️ ไฟล์ใน Drive', 'act:affiliate:drive')
+      .text('📁 ไฟล์ในเครื่อง', 'act:affiliate:status')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🛍 <b>Affiliate Studio (30 วิ • 9:16)</b>',
+        'ส่งรูปสินค้า + ชื่อ/จุดเด่นมาในแชทนี้ได้เลยครับ',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'market') {
+    const kb = new InlineKeyboard()
+      .text('🚀 NVDA', 'act:trading:NVDA')
+      .text('⚡ TSLA', 'act:trading:TSLA')
+      .text('🇹🇭 PTT.BK', 'act:trading:PTT.BK')
+      .row()
+      .text('🇺🇸 หุ้นอเมริกา', 'act:news:us')
+      .text('🇹🇭 ข่าวไทย', 'act:news:th')
+      .text('🥇 ทองคำ', 'act:news:gold')
+      .row()
+      .text('📊 หุ้นอื่นเพิ่มเติม', 'menu:trading')
+      .text('📂 รายงานที่รันไว้', 'act:trading:list')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '📊 <b>หุ้น &amp; ข่าววันนี้</b>',
+        'เลือกหุ้น/ข่าว หรือพิมพ์ <code>/analyze ชื่อหุ้น</code> ได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
   }
 
   if (section === 'trading') {
@@ -96,16 +209,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('🇹🇭 PTT.BK', 'act:trading:PTT.BK')
       .text('₿ BTC-USD', 'act:trading:BTC-USD')
       .row()
-      .text('📂 ดูรายงานที่เคยรันไว้', 'act:trading:list')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+      .text('📂 รายงานที่เคยรันไว้', 'act:trading:list')
+      .text('⬅️ กลับ', 'menu:market');
 
     return {
       text: [
-        '📊 <b>TradingAgents — วิเคราะห์หุ้น Multi-Agent</b>',
-        '',
-        'แตะหุ้นที่ต้องการวิเคราะห์ (ได้สรุปไทย + ไฟล์ <code>complete_report.html</code>)',
-        'หรือพิมพ์ <code>/analyze ชื่อหุ้น</code> เช่น <code>/analyze META</code>',
+        '📊 <b>วิเคราะห์หุ้น (TradingAgents)</b>',
+        'แตะเลือกหุ้น หรือพิมพ์ <code>/analyze META</code>:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -113,19 +223,52 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
   if (section === 'news') {
     const kb = new InlineKeyboard()
-      .text('🇺🇸 หุ้นอเมริกาวันนี้', 'act:news:us')
-      .text('🇹🇭 ข่าวไทยวันนี้', 'act:news:th')
+      .text('🇺🇸 หุ้นอเมริกา', 'act:news:us')
+      .text('🇹🇭 ข่าวไทย', 'act:news:th')
       .row()
-      .text('🚀 ข่าว NVDA ล่าสุด', 'act:news:nvda')
-      .text('🥇 ราคาทองคำวันนี้', 'act:news:gold')
+      .text('🚀 ข่าว NVDA', 'act:news:nvda')
+      .text('🥇 ราคาทองคำ', 'act:news:gold')
+      .row()
+      .text('⬅️ กลับ', 'menu:market');
+
+    return {
+      text: '📰 <b>ข่าว &amp; ตลาดวันนี้</b>\nเลือกหัวข้อข่าวที่ต้องการครับ:',
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'quota') {
+    const kb = new InlineKeyboard()
+      .text('🎙️ เช็ก API เสียง Google', 'act:quota:google_ai_studio')
+      .row()
+      .text('🌐 เช็ก Antigravity & VM', 'act:quota:antigravity_web')
+      .row()
+      .text('⚡ เช็กทั้งหมด', 'act:quota:all')
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🔋 <b>เช็กโควตา API &amp; ระบบ</b>',
+        'ตรวจสิทธิ์เจนเสียง <code>3.8 Flash TTS</code> และพื้นที่เครื่อง VM:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'tools') {
+    const kb = new InlineKeyboard()
+      .text('🕒 ไฟล์ Drive ล่าสุด', 'act:gdrive:recent')
+      .text('📊 พื้นที่ Drive', 'act:gdrive:status')
+      .row()
+      .text('🐙 GitHub Repos', 'act:github:my_repos')
+      .text('📁 Workspace', 'menu:projects')
       .row()
       .text('⬅️ กลับเมนูหลัก', 'menu:main');
 
     return {
       text: [
-        '📰 <b>ข่าว & ตลาดวันนี้ (Real-time Search)</b>',
-        '',
-        'เลือกหัวข้อข่าวที่ต้องการสรุปล่าสุดได้เลยครับ:',
+        '☁️ <b>Drive &amp; ไฟล์งาน</b>',
+        'ดูไฟล์ Google Drive, GitHub หรือโปรเจกต์ในเครื่อง:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -133,174 +276,45 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
   if (section === 'gdrive') {
     const kb = new InlineKeyboard()
-      .text('📊 สถานะ & พื้นที่ Drive', 'act:gdrive:status')
+      .text('🕒 ไฟล์ล่าสุด 10 รายการ', 'act:gdrive:recent')
+      .text('📊 พื้นที่ Drive', 'act:gdrive:status')
       .row()
-      .text('🕒 ไฟล์อัปเดตล่าสุด 10 รายการ', 'act:gdrive:recent')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+      .text('⬅️ กลับ', 'menu:tools');
 
     return {
-      text: [
-        '☁️ <b>Google Drive</b>',
-        '',
-        'เลือกดูสถานะ ไฟล์ล่าสุด หรือพิมพ์ชื่อไฟล์ที่ต้องการค้นหาได้เลยครับ:',
-      ].join('\n'),
-      reply_markup: kb,
-    };
-  }
-
-  if (section === 'shortfilm') {
-    const kb = new InlineKeyboard()
-      .text('💡 ไอเดียข่าวจริงใหม่ (สาเหตุ→หักมุม→ทางออก)', 'act:shortfilm:new_idea')
-      .row()
-      .text('📋 เช็กลิสต์ตอนทั้งหมด (EPISODE_CHECKLIST)', 'act:shortfilm:checklist')
-      .row()
-      .text('☁️ ไฟล์ใน Drive', 'act:shortfilm:drive')
-      .text('📁 ไฟล์ใน Workspace', 'act:shortfilm:status')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
-
-    return {
-      text: [
-        '🎬 <b>Thai Shortfilm Studio (Real-News 3-Act)</b>',
-        '• โครงสร้าง: <b>ข่าวจริง • สาเหตุ (S01–05) → หักมุม (S06–10) → แนวทางแก้ไข (S11–15)</b>',
-        '• มาตรฐาน: <b>15 ฉาก × 10 วิ • 9:16 • 24fps</b> + แพ็กครบ 6 ไฟล์ขึ้น Drive อัตโนมัติ',
-        '• Repo: <code>shc08032545/thai-shortfilm-studio</code>',
-      ].join('\n'),
+      text: '☁️ <b>Google Drive</b>\nเลือกดูไฟล์ล่าสุด หรือพิมพ์ชื่อไฟล์เพื่อค้นหา:',
       reply_markup: kb,
     };
   }
 
   if (section === 'github') {
     const kb = new InlineKeyboard()
-      .text('📦 Repo ของฉันทั้งหมด', 'act:github:my_repos')
+      .text('📦 Repo ของฉัน', 'act:github:my_repos')
+      .text('🔎 หา Repo หุ้น', 'act:github:stock_repos')
       .row()
-      .text('🔎 ค้นหา Repo วิเคราะห์หุ้น', 'act:github:stock_repos')
-      .row()
-      .text('🤖 Bridge Tests & Git', 'act:bridge:status')
-      .text('🧪 Test Repo Status', 'act:test:status')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+      .text('🤖 Bridge Tests', 'act:bridge:status')
+      .text('⬅️ กลับ', 'menu:tools');
 
     return {
-      text: [
-        '🐙 <b>GitHub & Repositories</b>',
-        '',
-        'จัดการและค้นหาโปรเจกต์บน GitHub ผ่าน <code>gh</code> CLI:',
-      ].join('\n'),
-      reply_markup: kb,
-    };
-  }
-
-  if (section === 'affiliate') {
-    const kb = new InlineKeyboard()
-      .text('🎬 เริ่มทำคลิปสินค้าใหม่ (ส่งรูป/ข้อมูล)', 'act:affiliate:start')
-      .row()
-      .text('☁️ ดูไฟล์ Output ใน Google Drive', 'act:affiliate:drive')
-      .row()
-      .text('📁 สถานะโปรเจกต์ใน Workspace', 'act:affiliate:status')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
-
-    return {
-      text: [
-        '🛍 <b>Motion Infographic Affiliate Studio (v2.9)</b>',
-        '• Repo: <code>shc08032545/motion-infographic-affiliate</code>',
-        '• Output Drive: <code>04_AI_โปรเจกต์และโน้ต / โปรเจกต์และเอกสาร_AI / motion-infographic-affiliate</code>',
-        '',
-        'ส่ง <b>รูปสินค้า + ชื่อ/จุดเด่น</b> มาในแชทนี้ได้เลย ระบบจะถามโหมด <b>YES VIDEO / NO VIDEO</b> แล้วสร้างชุดงาน Master Prompt 30 วิ (9:16) พร้อมอัปโหลดไฟล์ Output ลง Google Drive ให้อัตโนมัติ!',
-      ].join('\n'),
-      reply_markup: kb,
-    };
-  }
-
-  if (section === 'hyperframes') {
-    const kb = new InlineKeyboard()
-      .text('🔎 ค้นหาข่าวร้อนวันนี้', 'act:hyperframes:find_news')
-      .text('🇹🇭 เรื่องลับไทยที่ยังไม่มีใครทำ', 'act:hyperframes:untold_facts')
-      .row()
-      .text('🏛️ ค้นหาเรื่องประวัติศาสตร์ลับ (5 ไอเดีย)', 'act:hyperframes:history_ideas')
-      .row()
-      .text('📜 สร้างตอนประวัติศาสตร์ v10.0 (9:16)', 'act:hyperframes:history_new')
-      .row()
-      .text('🎬 สร้างตอนสืบสวนใหม่ 9:16 (v10.0)', 'act:hyperframes:new_vertical')
-      .row()
-      .text('🖥 สร้างตอน 16:9 YouTube (v10.0)', 'act:hyperframes:new_landscape')
-      .row()
-      .text('🖼️ ทำปก A/B 3:4 Safe Zone + Copy', 'act:hyperframes:embed_cover')
-      .text('📑 แตกสไลด์ Carousel 5 แผ่น', 'act:hyperframes:carousel')
-      .row()
-      .text('⚡ อัปเกรดคลิปเก่า → v10.0', 'act:hyperframes:upgrade_existing')
-      .text('📊 สถิติ EP Tracker', 'act:hyperframes:tracker')
-      .row()
-      .text('📂 คลิปใน Workspace', 'act:hyperframes:list')
-      .text('☁️ ไฟล์ใน Drive', 'act:hyperframes:drive')
-      .row()
-      .text('🔋 เช็กโควตา API เสียง', 'act:quota:google_ai_studio')
-      .text('🧰 เช็ก Video Toolkit', 'act:hyperframes:toolkit')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
-
-    return {
-      text: [
-        '🎞 <b>HyperFrames Studio v10.0 — Sovereign Documentary &amp; Historical Engine</b>',
-        '• 🎙️ <b>เสียงล็อกถาวร:</b> <code>gemini-3.8-flash-tts</code> (<code>Puck</code> • SDK <code>v1beta</code> ดิบคลีน <code>tempo=1.0</code>) + ซับ <code>faster-whisper</code> + <b>Waveform Prosody Choreography</b> + BGM 6 มู้ด + <b>-14 LUFS</b>',
-        '• 🎥 <b>ภาพระดับ v10.0:</b> กล้อง 2.5D ไร้คัต (Infinite Canvas + Red-String) + <b>แผนที่ 3D เอียงกล้องโดรน &amp; แผนที่โบราณ</b> + <b>PDF Document Forensics</b> + <b>AI Vision Director QA</b>',
-        '• 🏛️ <b>โหมดประวัติศาสตร์:</b> ตรวจปี <code>พ.ศ.↔ค.ศ.</code> อัตโนมัติ + Chronology Scrubber + แยกชั้นภาพประวัติศาสตร์ 2.5D Parallax + อดีต vs ปัจจุบัน + BGM <code>chronicle / epic_history</code>',
-        '• 🧠 <b>Retention Physics:</b> จำลองกราฟคนปัดหนี 3 วิ + Hook A/B Scorer + ปก A/B + 5-Slide Carousel',
-        '',
-        'แตะเลือกเมนูด้านล่าง หรือพิมพ์หัวข้อสืบสวน/ประวัติศาสตร์ที่อยากสร้างได้เลยครับ:',
-      ].join('\n'),
-      reply_markup: kb,
-    };
-  }
-
-  if (section === 'quota') {
-    const kb = new InlineKeyboard()
-      .text('🎙️ เช็ก API Google AI Studio (เจนเสียงได้ไหม?)', 'act:quota:google_ai_studio')
-      .row()
-      .text('🌐 เช็ก Quota หน้าเว็บ Antigravity & VM', 'act:quota:antigravity_web')
-      .row()
-      .text('⚡ เช็กทั้งหมดพร้อมกัน', 'act:quota:all')
-      .row()
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
-
-    return {
-      text: [
-        '🔋 <b>เช็กโควตา API & Antigravity</b>',
-        '',
-        '• <b>🎙️ Google AI Studio API:</b> ทดสอบยิงจริงแบบเบาที่สุดเพื่อตรวจว่า <b>🔒 Gemini 3.8 Flash TTS (Puck หลัก • v1beta)</b> + 3.8 Lite (สำรอง) และ <b>Gemini Flash</b> ยังใช้งานได้หรือไม่ + นับรอบวันนี้ + ลิงก์กราฟ Usage จริง',
-        '• <b>🌐 Antigravity Web & VM:</b> ตรวจสถานะโมเดลที่เลือก, โควตาเครื่องมือในแชท, พื้นที่ดิสก์/RAM และลิงก์เช็กแถบ Quota บนหน้าเว็บ Antigravity',
-        '',
-        'แตะเลือกหัวข้อที่ต้องการตรวจสอบได้เลยครับ:',
-      ].join('\n'),
+      text: '🐙 <b>GitHub</b>\nจัดการและค้นหา Repositories:',
       reply_markup: kb,
     };
   }
 
   if (section === 'projects') {
     const kb = new InlineKeyboard()
-      .text('🎞 HyperFrames v10.0', 'menu:hyperframes')
-      .text('🎬 Shortfilm Studio', 'menu:shortfilm')
-      .row()
-      .text('🛍 Affiliate Studio', 'menu:affiliate')
-      .text('📊 TradingAgents', 'menu:trading')
-      .row()
-      .text('🧰 Video Toolkit (4 หมวด)', 'act:hyperframes:toolkit')
+      .text('🧰 Video Toolkit', 'act:hyperframes:toolkit')
       .text('🤖 Telegram Bridge', 'act:bridge:tree')
       .row()
       .text('🧪 Test Repo', 'act:test:status')
-      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+      .text('⬅️ กลับ', 'menu:tools');
 
     return {
       text: [
-        '📁 <b>โปรเจกต์ใน Workspace (/home/antigravity)</b>',
-        '• <code>hyperframes-studio</code> — สารคดี สารคดี v9.0 Pro Engine ประวัติศาสตร์ v10.0 Sovereign Engine (🔒 Gemini 3.8 Flash TTS Puck (SDK v1beta ดิบคลีน) • ซับ faster-whisper • จบคำถามปลายเปิด)',
-        '• <code>video-toolkit</code> — Remotion, Motion Canvas, Revideo, Manim, MoviePy, Editly',
-        '• <code>thai-shortfilm-studio</code> — หนังสั้น AI 15 ฉาก (สาเหตุ→หักมุม→แนวทางแก้ไข)',
-        '• <code>motion-infographic-affiliate</code> — คลิปขายสินค้า Affiliate 30 วิ (Output → Drive)',
-        '• <code>TradingAgents</code> — วิเคราะห์หุ้น Multi-Agent',
-        '• <code>antigravity-telegram-bridge</code> — สะพาน Telegram Bot',
+        '📁 <b>โปรเจกต์ใน Workspace</b>',
+        '• <code>hyperframes-studio</code> (v10.0)',
+        '• <code>thai-shortfilm-studio</code> • <code>motion-infographic-affiliate</code>',
+        '• <code>TradingAgents</code> • <code>antigravity-telegram-bridge</code>',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -313,21 +327,17 @@ export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'system') {
     const state = loadModelState();
     const kb = new InlineKeyboard()
-      .text('🔋 เช็ก Quota API & Antigravity', 'menu:quota')
-      .row()
-      .text('🧠 เลือก Model', 'menu:model')
+      .text('🧠 เปลี่ยน Model', 'menu:model')
       .text('🟢 เช็กสถานะ', 'sys:status')
       .row()
-      .text('🏓 ทดสอบ Ping', 'sys:ping')
+      .text('🏓 Ping', 'sys:ping')
       .text('⬅️ กลับเมนูหลัก', 'menu:main');
 
     return {
       text: [
-        '⚙️ <b>สถานะระบบ (Direct Relay — @lucariooobot)</b>',
-        '',
-        `• <b>Antigravity Tier:</b> <code>${state.relayTier}</code>`,
-        `• <b>Gemini API Model:</b> <code>${state.geminiModel}</code>`,
-        '• <b>โหมดรอรับข้อความ:</b> <b>Direct Relay เฉพาะ @lucariooobot</b> (พักอัตโนมัติเมื่อเงียบครบ 20 นาที)',
+        '⚙️ <b>ตั้งค่า &amp; สถานะ</b>',
+        `• Tier: <code>${state.relayTier}</code> • Gemini: <code>${state.geminiModel}</code>`,
+        '• โหมด: Direct Relay (<code>@lucariooobot</code>)',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -348,33 +358,21 @@ export function buildModelMenu(state: ModelSelectionState = loadModelState()): M
     .text(mark(state.relayTier === 'flash_lite', '🪶 Flash Lite'), 'model:relay:flash_lite')
     .row()
     .text(
-      mark(state.geminiModel === 'gemini-3.8-flash', '✨ gemini-3.8-flash'),
+      mark(state.geminiModel === 'gemini-3.8-flash', '✨ 3.8-flash'),
       'model:gemini:gemini-3.8-flash',
     )
-    .row()
     .text(
-      mark(state.geminiModel === 'gemini-3.5-flash', '⚡ gemini-3.5-flash'),
+      mark(state.geminiModel === 'gemini-3.5-flash', '⚡ 3.5-flash'),
       'model:gemini:gemini-3.5-flash',
     )
-    .text(
-      mark(state.geminiModel === 'gemini-3.5-flash-lite', '🪶 3.5-flash-lite'),
-      'model:gemini:gemini-3.5-flash-lite',
-    )
     .row()
-    .text('⬅️ กลับเมนูหลัก', 'menu:main');
+    .text('⬅️ กลับ', 'menu:system');
 
   return {
     text: [
-      '🧠 <b>เลือก Model ที่ใช้งาน</b>',
-      '',
-      '<b>1) Antigravity Tier (โหมด Direct Relay — แถว 1–2):</b>',
-      `• ปัจจุบัน: <code>${state.relayTier}</code>`,
-      '  <i>(Default = โมเดลหลักของแชท, Pro/Flash/Flash Lite = เรียก subagent tier นั้นทำงานให้)</i>',
-      '',
-      '<b>2) Gemini API Model (Standby Daemon & TradingAgents — แถว 3–4):</b>',
-      `• ปัจจุบัน: <code>${state.geminiModel}</code>`,
-      '',
-      'แตะปุ่มด้านล่างเพื่อเปลี่ยนได้ทันทีครับ:',
+      '🧠 <b>เลือก Model</b>',
+      `• Antigravity Tier: <code>${state.relayTier}</code>`,
+      `• Gemini API: <code>${state.geminiModel}</code>`,
     ].join('\n'),
     reply_markup: kb,
   };
