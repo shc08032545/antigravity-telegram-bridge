@@ -15,7 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
-  { command: 'hyperframes', description: '🎞 สารคดี v10.0' },
+  { command: 'hyperframes', description: '🎞 สารคดี v11.0' },
   { command: 'history', description: '🏛️ History AI 20 ฉาก' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI' },
   { command: 'affiliate', description: '🛍 คลิป Affiliate' },
@@ -49,7 +49,7 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎞 สารคดี v10.0', 'menu:hyperframes')
+    .text('🎞 สารคดี v11.0', 'menu:hyperframes')
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
     .row()
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
@@ -105,7 +105,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('🇹🇭 เรื่องลับไทย', 'act:hyperframes:untold_facts')
       .row()
       .text('🔎 ข่าวร้อนวันนี้', 'act:hyperframes:find_news')
-      .text('🎬 สร้างตอนใหม่', 'act:hyperframes:new_vertical')
+      .text('🎬 สร้างตอนใหม่ v11', 'act:hyperframes:new_vertical')
       .row()
       .text('🖼️ ปก / สไลด์ / 16:9', 'menu:hf_extras')
       .text('📂 ไฟล์ & สถิติ', 'menu:hf_files')
@@ -114,8 +114,9 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
     return {
       text: [
-        '🎞 <b>HyperFrames Studio v10.0</b>',
-        'เสียง <code>3.8 Puck</code> • ซับ <code>faster-whisper</code> • กล้อง 2.5D • แผนที่ 3D',
+        '🎞 <b>HyperFrames Studio v11.0 Apex Viral</b>',
+        'เสียง <code>3.8 Puck</code> • ซับ <code>stable-ts</code> • 3D Parallax • MapLibre 3D',
+        'ฟุตเทจใหม่ 100% (PHash v2.0) • ตัดไว 1.8–3.5 วิ • เกรดสีภาพยนตร์',
         '',
         'แตะเลือกด้านล่าง หรือพิมพ์หัวข้อส่งมาได้เลยครับ:',
       ].join('\n'),
@@ -131,13 +132,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('🖼️ ทำปก A/B', 'act:hyperframes:embed_cover')
       .text('📑 สไลด์ Carousel', 'act:hyperframes:carousel')
       .row()
-      .text('⚡ อัปเกรดคลิปเก่า → v10.0', 'act:hyperframes:upgrade_existing')
+      .text('⚡ อัปเกรดคลิปเก่า → v11.0', 'act:hyperframes:upgrade_existing')
       .row()
       .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
 
     return {
       text: [
-        '🖼️ <b>เครื่องมือเสริม HyperFrames v10.0</b>',
+        '🖼️ <b>เครื่องมือเสริม HyperFrames v11.0</b>',
         'เลือกโหมดสร้างเพิ่ม ทำปก แตกสไลด์ หรืออัปเกรดตอนเก่า:',
       ].join('\n'),
       reply_markup: kb,
@@ -152,13 +153,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('📂 คลิปในเครื่อง', 'act:hyperframes:list')
       .text('☁️ ไฟล์ใน Drive', 'act:hyperframes:drive')
       .row()
-      .text('🧰 Video Toolkit', 'act:hyperframes:toolkit')
+      .text('🧪 ระบบ v11.0 & PHash', 'act:hyperframes:v11_health')
       .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
 
     return {
       text: [
-        '📂 <b>ไฟล์ &amp; สถิติ HyperFrames</b>',
-        'ดูรายการตอน สถิติยอดวิว ไฟล์ใน Drive หรือเช็กโควตาเสียง:',
+        '📂 <b>ไฟล์ &amp; สถิติ HyperFrames v11.0</b>',
+        'ดูรายการตอน สถิติยอดวิว ไฟล์ใน Drive หรือเช็กระบบ v11.0 + คลัง PHash:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -338,7 +339,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '📁 <b>โปรเจกต์ใน Workspace</b>',
-        '• <code>hyperframes-studio</code> (v10.0) • <code>history-ai-production-studio</code> (20 ฉาก)',
+        '• <code>hyperframes-studio</code> (v11.0) • <code>history-ai-production-studio</code> (20 ฉาก)',
         '• <code>thai-shortfilm-studio</code> • <code>motion-infographic-affiliate</code>',
         '• <code>TradingAgents</code> • <code>antigravity-telegram-bridge</code>',
       ].join('\n'),
@@ -441,31 +442,33 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:shortfilm:status':
       'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/thai-shortfilm-studio',
     'act:hyperframes:find_news':
-      'ใช้สกิล hyperframes-studio v10.0 Sovereign Engine (v10_engine/ ครบทั้ง 7 ระบบ • ล็อกเสียง google-genai gemini-3.8-flash-tts Puck v1beta ดิบคลีน tempo=1.0 + ซิงก์ซับ faster-whisper + Prosody Choreography + Retention Physics) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Hook A/B, มู้ด BGM, คำถามปลายเปิดปิดท้าย และหลักฐานชั้นต้นที่ดึงมาใช้ได้ (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v11.0 Apex Viral Cinema Engine (v11_engine/ ครบทั้ง 6 ระบบ: HyperFrames 0.10.15 + stable-ts & PyThaiNLP ตัดช็อตเร็ว 1.8–3.5 วิ + PHash Registry v2.0 ฟุตเทจใหม่ 100% + MapLibre GL JS 3D + Depth-Anything-V2-Small 3D Parallax + Cinema Color Grading • สูตรไวรัล EP.03 & EP.05 เต็มจอ 9:16 ซับล่าง-กลางจอ bottom:355px + Beat Drop 0.34s + ล็อกเสียง google-genai gemini-3.8-flash-tts Puck v1beta temp=1 tempo=1.0) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม 0–3 วิ Shock Hook, มู้ด BGM, คำถาม 2 ขั้วปิดท้าย และหลักฐานชั้นต้น (1:25–1:42 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:untold_facts':
-      'ใช้สกิล hyperframes-studio v10.0 Sovereign Engine (v10_engine/ ครบทั้ง 7 ระบบ • กล้อง 2.5D ไร้คัต + แผนที่ 3D เอียงกล้องโดรน + PDF Forensics + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Hook A/B, แผนที่ 3D, คำถามปลายเปิด และ 2–3 ตัวเลขจำติดหัว (1:00–1:35 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v11.0 Apex Viral Cinema Engine (v11_engine/ ครบทั้ง 6 ระบบ • ฟุตเทจใหม่ 100% PHash v2.0 + 3D Parallax + MapLibre 3D บินโดรน + ตัดไว 1.8–3.5 วิ + เกรดสีภาพยนตร์ + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย และยังไม่มีช่อง YouTube / TikTok / สารคดีไทยช่องไหนทำ" พร้อมเช็กเว็บ/YouTube คัดเรื่องซ้ำออก แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Shock Hook, แผนที่ 3D, คำถาม 2 ขั้ว และ 2–3 ตัวเลขจำติดหัว (1:25–1:42 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:history_ideas':
-      'ใช้สกิล hyperframes-studio v10.0 โหมดสารคดีประวัติศาสตร์ (v10_engine/history_engine.py + map_3d_engine antique_parchment + Chronology Scrubber พ.ศ.↔ค.ศ. + 2.5D Parallax ภาพประวัติศาสตร์ + BGM chronicle/epic_history + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา 5 ไอเดีย "เรื่องจริงในประวัติศาสตร์ไทยและประวัติศาสตร์โลกที่คนส่วนใหญ่ไม่เคยรู้/ถูกเข้าใจผิด" (เช่น อยุธยา รัตนโกสินทร์ สงครามโลก หรือคดีประวัติศาสตร์) พร้อมปี พ.ศ./ค.ศ. ที่ตรวจสอบแล้ว, Hook A/B, หลักฐานจดหมายเหตุ/แผนที่โบราณ และคำถามปลายเปิดชวนคอมเมนต์ เพื่อให้ผู้ใช้เลือกสร้างต่อ',
+      'ใช้สกิล hyperframes-studio v11.0 โหมดสารคดีประวัติศาสตร์ (v11_engine/ ครบ 6 ระบบ + Depth-Anything-V2 3D Parallax ภาพประวัติศาสตร์ + MapLibre 3D / antique_parchment + Cinema Color Grading historical_sepia + stable-ts ซิงก์คำระดับมิลลิวินาที + ล็อกเสียง 3.8 Puck ดิบคลีน) ค้นหา 5 ไอเดีย "เรื่องจริงในประวัติศาสตร์ไทยและประวัติศาสตร์โลกที่คนส่วนใหญ่ไม่เคยรู้/ถูกเข้าใจผิด" พร้อมปี พ.ศ./ค.ศ. ที่ตรวจสอบแล้ว, Shock Hook, หลักฐานจดหมายเหตุ/แผนที่ และคำถาม 2 ขั้วชวนคอมเมนต์ เพื่อให้ผู้ใช้เลือกสร้างต่อ',
     'act:hyperframes:history_new':
-      'พร้อมสร้างสารคดีประวัติศาสตร์ตอนใหม่ด้วย hyperframes-studio v10.0 โหมด Historical Documentary Engine (9:16, 30fps, 1:00–1:35 นาที • ตรวจปี พ.ศ.↔ค.ศ. อัตโนมัติ, แถบ Chronology Scrubber, กล้อง 2.5D ไร้คัต, ภาพประวัติศาสตร์แยกชั้น 2.5D Parallax, แผนที่โบราณ 3D antique_parchment, เอกสารจดหมายเหตุไฮไลต์, เปรียบเทียบอดีต vs ปัจจุบัน, BGM chronicle/epic_history + เสียงล็อก 3.8 Puck ดิบคลีน + AI Vision Director QA) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์หรือยุคที่อยากเล่าได้เลย',
+      'พร้อมสร้างสารคดีประวัติศาสตร์ตอนใหม่ด้วย hyperframes-studio v11.0 Apex Viral (9:16 เต็มจอ 100%, 30fps, 1:25–1:42 นาที • ครบ 6 ระบบ v11_engine/: HyperFrames 0.10.15, stable-ts + PyThaiNLP ตัดไว 1.8–3.5 วิ, PHash v2.0 ฟุตเทจใหม่ 100%, MapLibre 3D, Depth-Anything-V2 3D Parallax, Cinema Color Grading + ซับล่าง-กลางจอ bottom:355px + Beat Drop 0.34s + เสียงล็อก 3.8 Puck ดิบคลีน + Audio QC >= 9/10) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์หรือยุคที่อยากเล่าได้เลย',
     'act:hyperframes:new_vertical':
-      'พร้อมสร้างตอนใหม่แนวตั้ง 9:16 ด้วยสกิล hyperframes-studio v10.0 Sovereign Engine (ครบทั้ง 7 ระบบใน v10_engine/: กล้อง 2.5D ไร้คัต Infinite Canvas + Waveform Prosody Choreography + แผนที่ 3D เอียงกล้องโดรน + Self-Healing AI Vision Director QA + Retention-Curve & Hook A/B + PDF Forensics + Historical Mode + เสียงล็อก 3.8 Puck ดิบคลีน + ซับ faster-whisper + ปก A/B + 5-Slide Carousel) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าว เรื่องลับ หรือเรื่องประวัติศาสตร์ที่อยากทำได้เลย',
+      'พร้อมสร้างตอนใหม่แนวตั้ง 9:16 ด้วยสกิล hyperframes-studio v11.0 Apex Viral Cinema Engine (ครบทั้ง 6 ระบบใน v11_engine/: 1. HyperFrames 0.10.15 • 2. stable-ts + PyThaiNLP ซิงก์คำมิลลิวินาที + ตัดไว 1.8–3.5 วิ • 3. PySceneDetect + PHash Registry v2.0 บังคับฟุตเทจใหม่ 100% ห้ามซ้ำข้ามตอน • 4. MapLibre GL JS 3D บินโดรนจริง • 5. Depth-Anything-V2-Small 3D Parallax 30fps • 6. Cinema Color Grading • คงสูตรไวรัล EP.03 & EP.05 เต็มจอ 9:16 ซับล่าง-กลางจอ bottom:355px + Beat Drop 0.34s + ปก A/B + เสียงล็อก 3.8 Puck ดิบคลีน + Audio QC >= 9/10) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าว เรื่องลับ หรือเรื่องประวัติศาสตร์ที่อยากทำได้เลย',
     'act:hyperframes:new_landscape':
-      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v10.0 Sovereign Engine (30fps, 1:00–1:35 นาที, กล้อง 2.5D ไร้คัต, แผนที่ 3D, Prosody Choreography, Vision Director QA, Broadcast Audio -14 LUFS) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อที่ต้องการเล่าได้เลย',
+      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v11.0 Apex Viral Cinema Engine (30fps, ครบ 6 ระบบ v11_engine/: HyperFrames 0.10.15, stable-ts + PyThaiNLP, PHash v2.0 ฟุตเทจใหม่ 100%, MapLibre 3D, Depth-Anything-V2 3D Parallax, Cinema Color Grading, Broadcast Audio -14 LUFS + เสียงล็อก 3.8 Puck) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อที่ต้องการเล่าได้เลย',
     'act:hyperframes:embed_cover':
       'แสดงรายการไฟล์ MP4 ล่าสุดใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/hook_cover_lab.py สร้างปก A/B 9:16 (พร้อมตรวจกรอบ 3:4 Safe Zone) ฝังลงคลิปไหน + กล่อง 1-Tap Copy (Title + 5 Hashtags)',
     'act:hyperframes:carousel':
       'แสดงรายการตอนที่มีใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/carousel_gen.py แตกตอนไหนเป็นภาพ Editorial Carousel 5 สไลด์ (4:5 สำหรับ TikTok Photo / IG / FB) พร้อมส่งเข้า Telegram และ Google Drive',
     'act:hyperframes:upgrade_existing':
-      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v10.0 Sovereign Engine (กล้อง 2.5D ไร้คัต + Prosody Choreography + แผนที่ 3D + Vision Director QA + เสียงล็อก 3.8 Puck ดิบคลีน)',
+      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v11.0 Apex Viral Cinema Engine (stable-ts ตัดไว 1.8–3.5 วิ + ฟุตเทจใหม่ 100% PHash v2.0 + Depth-Anything-V2 3D Parallax + MapLibre 3D + Cinema Color Grading + ซับล่าง-กลางจอ bottom:355px + เสียงล็อก 3.8 Puck ดิบคลีน)',
     'act:hyperframes:tracker':
       'รัน python3 /home/antigravity/shc08032545/hyperframes-studio/v9_engine/episode_tracker.py summary แล้วสรุปตารางสถิติ EP.01 ถึงตอนล่าสุด (จำนวนตอน แยกตามสูตรเล่าเรื่อง ความยาวเฉลี่ย ยอดวิว/คอมเมนต์ที่มี) พร้อมบอกวิธีพิมพ์อัปเดตยอดวิวจริงของแต่ละตอนเพื่อวิเคราะห์สูตรที่ปังที่สุด',
     'act:hyperframes:list':
       'แสดงรายการโปรเจกต์และไฟล์วิดีโอ MP4 ทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมความยาว ขนาดไฟล์ และสถานะล่าสุด',
     'act:hyperframes:drive':
       'แสดงรายการไฟล์วิดีโอ MP4 และรูปปกล่าสุดใน Google Drive โฟลเดอร์ hyperframes-studio (ID: 1d9Vucj7nlQ0Dygxd8pAWHqkcgRCPSEBz) พร้อมลิงก์เปิดดู',
+    'act:hyperframes:v11_health':
+      'ตรวจสอบสถานะระบบ HyperFrames Studio v11.0 ทั้ง 6 ระบบใน /home/antigravity/shc08032545/hyperframes-studio/v11_engine/ (เวอร์ชัน hyperframes CLI, stable-ts + PyThaiNLP, จำนวนไฟล์ใน USED_MEDIA_REGISTRY.json v2.0 SHA-256 + PHash, MapLibre 3D, Depth-Anything-V2-Small cache, Cinema Color Grading) พร้อมพื้นที่ดิสก์คงเหลือ แล้วสรุปเป็นภาษาไทยแบบกระชับ',
     'act:hyperframes:toolkit':
-      'สรุปเครื่องมือ Video Production Toolkit ทั้ง 4 หมวดที่ติดตั้งไว้ใน /home/antigravity/video-toolkit/README.md และระบบ v9_engine/ พร้อมสถานะพื้นที่ดิสก์คงเหลือ',
+      'สรุปเครื่องมือ Video Production Toolkit ทั้ง 4 หมวดที่ติดตั้งไว้ใน /home/antigravity/video-toolkit/README.md และระบบ v11_engine/ (6 ระบบอัปเกรด) + v10_engine/ + v9_engine/ พร้อมสถานะพื้นที่ดิสก์คงเหลือ',
     'act:bridge:status':
       'ตรวจสอบ git status และรัน npm test ในโปรเจกต์ /home/antigravity/shc08032545/antigravity-telegram-bridge',
     'act:bridge:tree':
