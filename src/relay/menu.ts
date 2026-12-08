@@ -186,7 +186,12 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
   if (section === 'affiliate') {
     const kb = new InlineKeyboard()
-      .text('🎬 เริ่มทำคลิปสินค้าใหม่', 'act:affiliate:start')
+      .text('🎬 คลิป MP4 จริง (CHAR-HOST-01)', 'act:affiliate:hf_new')
+      .row()
+      .text('👤 ดูตัวละครประจำช่อง', 'act:affiliate:hf_character')
+      .text('📜 กฎ Affiliate v1.0', 'act:affiliate:hf_rules')
+      .row()
+      .text('📋 ชุด Prompt+Storyboard (Flow)', 'act:affiliate:start')
       .row()
       .text('☁️ ไฟล์ใน Drive', 'act:affiliate:drive')
       .text('📁 ไฟล์ในเครื่อง', 'act:affiliate:status')
@@ -195,8 +200,10 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
     return {
       text: [
-        '🛍 <b>Affiliate Studio (30 วิ • 9:16)</b>',
-        'ส่งรูปสินค้า + ชื่อ/จุดเด่นมาในแชทนี้ได้เลยครับ',
+        '🛍 <b>HyperFrames Affiliate Studio v1.0 (แยกขาดจากระบบหลัก)</b>',
+        'ตัวละครประจำช่อง <b>CHAR-HOST-01 (นนท์)</b> × รูปสินค้าจริง → เจนภาพไลฟ์สไตล์สมจริง + ไดคัตสินค้า + SVG ชี้จุดเด่น → เรนเดอร์ MP4 30 วิพร้อมลงขายทันที',
+        '',
+        'ส่งรูปสินค้า + ชื่อ/จุดเด่น หรือแตะเลือกด้านล่างได้เลยครับ:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -427,12 +434,18 @@ export function resolveActionPrompt(callbackData: string): string | null {
       'แสดงรายการโฟลเดอร์ตอน สกิล กฎ และไฟล์ล่าสุดใน /home/antigravity/shc08032545/history-ai-production-studio พร้อมสถานะ git commit ล่าสุด',
     'act:history_studio:pull':
       'รัน git -C /home/antigravity/shc08032545/history-ai-production-studio pull --ff-only แล้วสรุป commit และไฟล์ที่อัปเดตล่าสุดเป็นภาษาไทย',
+    'act:affiliate:hf_new':
+      'พร้อมเริ่มผลิตคลิปขาย Affiliate 30 วินาที (9:16, 30fps MP4 จริงพร้อมลงขายทันที) ด้วยสกิล hyperframes-affiliate ในโปรเจกต์แยก /home/antigravity/shc08032545/hyperframes-affiliate (ใช้ตัวละครประจำช่อง CHAR-HOST-01 นนท์ แนบคู่รูปสินค้าจริงเพื่อเจนภาพไลฟ์สไตล์สมจริง + ไดคัตสินค้าจริง + แผนภาพ SVG ชี้จุดเด่น/แว่นขยาย X-Ray + ซับไร้กล่องขอบดำวิ่งทีละคำ bottom:355px + เสียง 3.8 Flash TTS Puck -14 LUFS + ฝังปก Safe Zone 3:4 + ส่ง MP4 ขึ้นแชท & Drive + 3 กล่อง Copy) — ถามผู้ใช้สั้นๆ ให้ส่งรูปสินค้าจริง + ชื่อ/จุดเด่นสินค้าได้เลย',
+    'act:affiliate:hf_character':
+      'อ่าน /home/antigravity/shc08032545/hyperframes-affiliate/characters/character_registry.json แล้วส่งภาพ Reference Sheet ของตัวละครประจำช่อง CHAR-HOST-01 (characters/host_01_non/char_sheet_16x9.jpg) และภาพเดโมคู่สินค้าจริงให้ผู้ใช้ดู พร้อมถามว่าต้องการใช้คนนี้ ปรับลุค หรือสร้างตัวละครเพิ่ม (เช่น ตัวละครหญิง)',
+    'act:affiliate:hf_rules':
+      'อ่าน /home/antigravity/shc08032545/hyperframes-affiliate/AFFILIATE_RULES.md แล้วสรุปกฎการผลิตคลิป Affiliate 30 วิ (ระบบแยกจากสารคดีหลัก) ให้ผู้ใช้ดูแบบอ่านง่ายกระชับ',
     'act:affiliate:start':
-      'พร้อมเริ่มโปรเจกต์ใหม่ด้วย skill motion-infographic-affiliate v2.9 (Output เก็บลง Google Drive โฟลเดอร์ 1DaX-ltIh5DHTt-qGrK3rRZxmdz-M5nXW) — แนะนำสั้นๆ ให้ผู้ใช้ส่งรูป/ข้อมูลสินค้าและเลือก YES VIDEO หรือ NO VIDEO',
+      'พร้อมเริ่มโปรเจกต์ใหม่ด้วย skill motion-infographic-affiliate v2.9 (ชุด Master Prompt + Storyboard 3 แผ่นสำหรับเจนใน Google Flow/Veo • Output เก็บลง Google Drive โฟลเดอร์ 1DaX-ltIh5DHTt-qGrK3rRZxmdz-M5nXW) — แนะนำสั้นๆ ให้ผู้ใช้ส่งรูป/ข้อมูลสินค้าและเลือก YES VIDEO หรือ NO VIDEO',
     'act:affiliate:drive':
-      'แสดงรายการไฟล์และโฟลเดอร์ Output ใน Google Drive โฟลเดอร์ motion-infographic-affiliate (ID: 1DaX-ltIh5DHTt-qGrK3rRZxmdz-M5nXW) พร้อมลิงก์เปิดดู',
+      'แสดงรายการไฟล์และโฟลเดอร์ Output ใน Google Drive โฟลเดอร์ Affiliate (ID: 1DaX-ltIh5DHTt-qGrK3rRZxmdz-M5nXW) พร้อมลิงก์เปิดดู',
     'act:affiliate:status':
-      'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/motion-infographic-affiliate',
+      'ตรวจสอบไฟล์แคมเปญ ตัวละคร และสถานะ git ในโปรเจกต์แยก /home/antigravity/shc08032545/hyperframes-affiliate และ /home/antigravity/shc08032545/motion-infographic-affiliate',
     'act:shortfilm:new_idea':
       'ไอเดียเรื่องใหม่ (ใช้ skill thai-shortfilm-studio โครงสร้างข่าวจริง สาเหตุ → หักมุม → แนวทางแก้ไข)',
     'act:shortfilm:checklist':
