@@ -105,18 +105,18 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('🇹🇭 เรื่องลับไทย', 'act:hyperframes:untold_facts')
       .row()
       .text('🔎 ข่าวร้อนวันนี้', 'act:hyperframes:find_news')
-      .text('🎬 สร้างตอนใหม่ v12.0', 'act:hyperframes:new_vertical')
+      .text('🎬 สร้างตอนใหม่ v12.1', 'act:hyperframes:new_vertical')
       .row()
       .text('🖼️ ปก / สไลด์ / 16:9', 'menu:hf_extras')
-      .text('📂 ไฟล์ & กฎ v12.0', 'menu:hf_files')
+      .text('📂 ไฟล์ & กฎ v12.1', 'menu:hf_files')
       .row()
       .text('⬅️ กลับเมนูหลัก', 'menu:main');
 
     return {
       text: [
-        '🎞 <b>HyperFrames Studio v12.0 (Broadcast Pro)</b>',
+        '🎞 <b>HyperFrames Studio v12.1 (Unified Standard)</b>',
         '<code>/plan</code> → <code>/teamwork</code> → <code>/create</code> → <code>/compact</code>',
-        'แผนที่ GeoJSON 77 จังหวัด + 10× Loupe • SVG ผ่าตัดขยับจริง • วิดีโอ B-Roll จริง • พาดหัว 2.5D + ส่ง MP4 ขึ้นแชท',
+        'มาตรฐานเดียวทุกตอน (<code>episode_standard.py</code> + 10 กฎเหล็ก Auto-Block) • ซับไร้กล่องขอบดำวิ่งทีละคำ • ไร้ Top HUD • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe • SVG ผ่าตัดขยับจริง • วิดีโอ B-Roll จริง + ส่ง MP4 ขึ้นแชท',
         '',
         'แตะเลือกด้านล่าง หรือพิมพ์หัวข้อส่งมาได้เลยครับ:',
       ].join('\n'),
@@ -132,13 +132,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
       .text('🖼️ ทำปก A/B', 'act:hyperframes:embed_cover')
       .text('📑 สไลด์ Carousel', 'act:hyperframes:carousel')
       .row()
-      .text('⚡ อัปเกรดคลิปเก่า → v12.0', 'act:hyperframes:upgrade_existing')
+      .text('⚡ อัปเกรดคลิปเก่า → v12.1', 'act:hyperframes:upgrade_existing')
       .row()
       .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
 
     return {
       text: [
-        '🖼️ <b>เครื่องมือเสริม HyperFrames v12.0</b>',
+        '🖼️ <b>เครื่องมือเสริม HyperFrames v12.1</b>',
         'เลือกโหมดสร้างเพิ่ม ทำปก แตกสไลด์ หรืออัปเกรดตอนเก่า:',
       ].join('\n'),
       reply_markup: kb,
@@ -148,18 +148,18 @@ export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'hf_files') {
     const kb = new InlineKeyboard()
       .text('📊 สถิติ EP Tracker', 'act:hyperframes:tracker')
-      .text('📜 กฎทำคลิป v12.0', 'act:hyperframes:rules')
+      .text('📜 กฎทำคลิป v12.1 (10 ข้อ)', 'act:hyperframes:rules')
       .row()
       .text('📂 คลิปในเครื่อง', 'act:hyperframes:list')
       .text('☁️ ไฟล์ใน Drive', 'act:hyperframes:drive')
       .row()
-      .text('🧪 ระบบ v12.0 & PHash', 'act:hyperframes:v11_health')
+      .text('🧪 ระบบ v12.1 & PHash', 'act:hyperframes:v11_health')
       .text('⬅️ กลับ HyperFrames', 'menu:hyperframes');
 
     return {
       text: [
-        '📂 <b>ไฟล์ สถิติ &amp; กฎ HyperFrames v12.0</b>',
-        'ดูรายการตอน กฎ 4 ขั้นตอน (<code>/plan /teamwork /create /compact</code>) หรือเช็กระบบ v12.0 + PHash:',
+        '📂 <b>ไฟล์ สถิติ &amp; กฎ HyperFrames v12.1</b>',
+        'ดูรายการตอน กฎ 4 ขั้นตอน (<code>/plan /teamwork /create /compact</code>) + 10 กฎเหล็ก Auto-Block หรือเช็กระบบ v12.1 + PHash:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -442,25 +442,25 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:shortfilm:status':
       'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/thai-shortfilm-studio',
     'act:hyperframes:find_news':
-      'ใช้สกิล hyperframes-studio v12.0 (กฎเหล็ก 4 ขั้นตอน /plan → /teamwork → /create → /compact • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ภาพตัดแปะ EP.03 + PHash v2.0 0% ซ้ำ + เสียง 3.8 Puck tempo=1.0 + ล็อกซับ bottom:355px คงที่ทุกเฟรมห้ามกระโดด + อ้างอิงชื่อสำนักข่าว/ป้ายที่มาภาพทุกจุด + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท Telegram + กล่อง Copy Title สั้นๆ & 5 Hashtags) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ (เน้นสายสารพิษ/ขยะอิเล็กทรอนิกส์/สิ่งแวดล้อมและข่าวเดือดที่คนดูชอบ) เช็ก EPISODE_TRACKER.md ไม่ให้ซ้ำ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม 0–3 วิ Shock Hook, มู้ด BGM, คำถามปลายเปิดปิดท้าย และหลักฐานชั้นต้น (1:25–1:42 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v12.1 (มาตรฐานเดียวทุกตอน: import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block ใน qa_checker.py + 4 ขั้นตอน /plan → /teamwork → /create → /compact • ซับไร้กล่องขอบดำ 11px วิ่งทีละคำ .sub-tok ล็อก bottom:355px • ไร้ Top HUD ลอย • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ตัดไว 1.8–3.8 วิ/ช็อต + PHash v2.0 0% ซ้ำ + เสียง 3.8 Puck tempo=1.0 + อ้างอิงชื่อสำนักข่าว/ป้ายที่มาภาพ .src-credit + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท Telegram + 3 กล่อง Copy) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ (เน้นสายสารพิษ/ขยะอิเล็กทรอนิกส์/สิ่งแวดล้อมและข่าวเดือดที่คนดูชอบ) เช็ก EPISODE_TRACKER.md ไม่ให้ซ้ำ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม 0–3 วิ Shock Hook, มู้ด BGM, คำถามปลายเปิดปิดท้าย และหลักฐานชั้นต้น (1:25–1:42 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:untold_facts':
-      'ใช้สกิล hyperframes-studio v12.0 (กฎเหล็ก /plan → /teamwork → /create → /compact • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ฟุตเทจใหม่ 100% PHash v2.0 + เสียง 3.8 Puck + ล็อกซับ bottom:355px คงที่ทุกเฟรมห้ามกระโดด + อ้างอิงชื่อสำนักข่าว/ป้ายที่มาภาพทุกจุด + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท + กล่อง Copy Title สั้นๆ & 5 Hashtags) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย" เช็กไม่ซ้ำตอนเก่า แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Shock Hook, แผนที่ GeoJSON, คำถามปลายเปิดปิดท้าย และ 3 ตัวเลขจำติดหัว เพื่อให้ผู้ใช้เลือกทำต่อ',
+      'ใช้สกิล hyperframes-studio v12.1 (มาตรฐานเดียวทุกตอน: import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block + 4 ขั้นตอน /plan → /teamwork → /create → /compact • ซับไร้กล่องขอบดำ 11px วิ่งทีละคำ .sub-tok ล็อก bottom:355px • ไร้ Top HUD ลอย • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ตัดไว 1.8–3.8 วิ/ช็อต + ฟุตเทจใหม่ 100% PHash v2.0 + เสียง 3.8 Puck + อ้างอิงชื่อสำนักข่าว/ป้ายที่มาภาพ .src-credit + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท + 3 กล่อง Copy) ค้นหา "เรื่องจริงที่คนไทยส่วนใหญ่ไม่เคยรู้ในประเทศไทย" เช็กไม่ซ้ำตอนเก่า แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม Shock Hook, แผนที่ GeoJSON, คำถามปลายเปิดปิดท้าย และ 3 ตัวเลขจำติดหัว เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:history_ideas':
-      'ใช้สกิล hyperframes-studio v12.0 โหมดสารคดีประวัติศาสตร์ (กฎเหล็ก /plan → /teamwork → /create → /compact • แผนที่ GeoJSON + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + Cinema Color Grading historical_sepia + เสียง 3.8 Puck + ล็อกซับ bottom:355px คงที่ทุกเฟรมห้ามกระโดด + อ้างอิงแหล่งข้อมูล/ป้ายที่มาภาพทุกจุด + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท + กล่อง Copy Title สั้นๆ & 5 Hashtags) ค้นหา 5 ไอเดีย "เรื่องจริงในประวัติศาสตร์ไทยและโลกที่คนส่วนใหญ่ไม่เคยรู้" พร้อมปี พ.ศ./ค.ศ. ที่ตรวจสอบแล้ว, Shock Hook และคำถามปลายเปิดปิดท้ายชวนคิด เพื่อให้ผู้ใช้เลือกสร้างต่อ',
+      'ใช้สกิล hyperframes-studio v12.1 โหมดสารคดีประวัติศาสตร์ (มาตรฐานเดียวทุกตอน: import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block + 4 ขั้นตอน /plan → /teamwork → /create → /compact • ซับไร้กล่องขอบดำ 11px วิ่งทีละคำ .sub-tok ล็อก bottom:355px • ไร้ Top HUD ลอย • แผนที่ GeoJSON + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + Cinema Color Grading historical_sepia + เสียง 3.8 Puck + อ้างอิงแหล่งข้อมูล/ป้ายที่มาภาพ .src-credit + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท + 3 กล่อง Copy) ค้นหา 5 ไอเดีย "เรื่องจริงในประวัติศาสตร์ไทยและโลกที่คนส่วนใหญ่ไม่เคยรู้" พร้อมปี พ.ศ./ค.ศ. ที่ตรวจสอบแล้ว, Shock Hook และคำถามปลายเปิดปิดท้ายชวนคิด เพื่อให้ผู้ใช้เลือกสร้างต่อ',
     'act:hyperframes:history_new':
-      'พร้อมสร้างสารคดีประวัติศาสตร์ตอนใหม่ด้วย hyperframes-studio v12.0 (ตามกฎ /plan → /teamwork → /create → /compact + แผนที่ GeoJSON + Animated SVG + Video B-Roll + 2.5D Depth-Mask + ส่ง MP4 ขึ้นแชท + กล่อง Copy Title สั้นๆ & 5 Hashtags) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์หรือยุคที่อยากเล่าได้เลย',
+      'พร้อมสร้างสารคดีประวัติศาสตร์ตอนใหม่ด้วย hyperframes-studio v12.1 (import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block + /plan → /teamwork → /create → /compact + ซับไร้กล่องวิ่งทีละคำ + ไร้ Top HUD + แผนที่ GeoJSON + Animated SVG + Video B-Roll + 2.5D Depth-Mask + ส่ง MP4 ขึ้นแชท + 3 กล่อง Copy) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อประวัติศาสตร์หรือยุคที่อยากเล่าได้เลย',
     'act:hyperframes:new_vertical':
-      'พร้อมสร้างตอนใหม่แนวตั้ง 9:16 ด้วยสกิล hyperframes-studio v12.0 (ตามกฎเหล็ก 4 ขั้นตอน /plan → /teamwork Multi-Agent คู่ขนาน → /create เรนเดอร์+ส่ง MP4 ขึ้นแชท Telegram + กล่อง Copy Title สั้นๆ & 5 Hashtags → /compact อัปเดต PHash v2.0 & Episode Tracker • ครบแผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าว เรื่องลับ หรือเรื่องประวัติศาสตร์ที่อยากทำได้เลย',
+      'พร้อมสร้างตอนใหม่แนวตั้ง 9:16 ด้วยสกิล hyperframes-studio v12.1 (มาตรฐานเดียวทุกตอน: import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block ใน qa_checker.py + 4 ขั้นตอน /plan → /teamwork Multi-Agent คู่ขนาน → /create เรนเดอร์+ส่ง MP4 ขึ้นแชท Telegram + 3 กล่อง Copy → /compact อัปเดต PHash v2.0 & Episode Tracker • ซับไร้กล่องขอบดำ 11px วิ่งทีละคำ .sub-tok ล็อก bottom:355px • ไร้ Top HUD ลอย • แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อข่าว เรื่องลับ หรือเรื่องประวัติศาสตร์ที่อยากทำได้เลย',
     'act:hyperframes:new_landscape':
-      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v12.0 (30fps, ครบ 4 ระบบ v12_engine/ + 6 ระบบ v11_engine/, Broadcast Audio -14 LUFS + เสียงล็อก 3.8 Puck) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อที่ต้องการเล่าได้เลย',
+      'พร้อมสร้างตอนใหม่แนวนอน YouTube 16:9 ด้วยสกิล hyperframes-studio v12.1 (30fps, มาตรฐาน episode_standard.py + 10 กฎเหล็ก Auto-Block, ครบ 5 ระบบ v12_engine/ + 6 ระบบ v11_engine/, Broadcast Audio -14 LUFS + เสียงล็อก 3.8 Puck) — ถามผู้ใช้สั้นๆ ให้พิมพ์หัวข้อที่ต้องการเล่าได้เลย',
     'act:hyperframes:embed_cover':
-      'แสดงรายการไฟล์ MP4 ล่าสุดใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/hook_cover_lab.py สร้างปก A/B 9:16 (พร้อมตรวจกรอบ 3:4 Safe Zone) ฝังลงคลิปไหน + กล่อง Copy Title สั้นๆ & 5 Hashtags',
+      'แสดงรายการไฟล์ MP4 ล่าสุดใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/hook_cover_lab.py สร้างปก A/B 9:16 (ฟอนต์ Prompt-ExtraBold + ตรวจกรอบ 3:4 Safe Zone) ฝังลงคลิปไหน + 3 กล่อง Copy Title & 5 Hashtags',
     'act:hyperframes:carousel':
       'แสดงรายการตอนที่มีใน /home/antigravity/shc08032545/hyperframes-studio และถามผู้ใช้ว่าต้องการให้ใช้ v9_engine/carousel_gen.py แตกตอนไหนเป็นภาพ Editorial Carousel 5 สไลด์ (4:5 สำหรับ TikTok Photo / IG / FB) พร้อมส่งเข้า Telegram และ Google Drive',
     'act:hyperframes:upgrade_existing':
-      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v12.0 (แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ฟุตเทจใหม่ 100% PHash v2.0 + Cinema Color Grading + ส่ง MP4 ขึ้นแชท + กล่อง Copy 5 Hashtags)',
+      'แสดงรายการตอนทั้งหมดใน /home/antigravity/shc08032545/hyperframes-studio พร้อมเวอร์ชัน ความยาว และสถานะ เพื่อถามผู้ใช้ว่าต้องการอัปเกรดตอนไหนเป็นมาตรฐาน v12.1 (episode_standard.py + 10 กฎเหล็ก Auto-Block + ซับไร้กล่องวิ่งทีละคำ + ไร้ Top HUD + แผนที่ GeoJSON 77 จังหวัด + 10× Loupe + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ฟุตเทจใหม่ 100% PHash v2.0 + Cinema Color Grading + ส่ง MP4 ขึ้นแชท + 3 กล่อง Copy)',
     'act:hyperframes:rules':
-      'อ่านไฟล์ /home/antigravity/shc08032545/hyperframes-studio/VIDEO_PRODUCTION_RULES.md แล้วสรุปกฎเหล็กการทำคลิป v12.0 ครบ 4 เครื่องยนต์ v12_engine/ และ 4 ขั้นตอน (/plan → /teamwork → /create → /compact + ส่ง MP4 ขึ้นแชท + กล่อง Copy Title สั้นๆ & 5 Hashtags) ให้ผู้ใช้ดูแบบอ่านง่ายกระชับ',
+      'อ่านไฟล์ /home/antigravity/shc08032545/hyperframes-studio/VIDEO_PRODUCTION_RULES.md แล้วสรุปกฎเหล็กการทำคลิป v12.1 ครบ 10 กฎเหล็ก Auto-Block + โมดูลกลาง episode_standard.py + 4 ขั้นตอน (/plan → /teamwork → /create → /compact + ส่ง MP4 ขึ้นแชท + 3 กล่อง Copy) ให้ผู้ใช้ดูแบบอ่านง่ายกระชับ',
     'act:hyperframes:tracker':
       'รัน python3 /home/antigravity/shc08032545/hyperframes-studio/v9_engine/episode_tracker.py summary แล้วสรุปตารางสถิติ EP.01 ถึงตอนล่าสุด (จำนวนตอน แยกตามสูตรเล่าเรื่อง ความยาวเฉลี่ย ยอดวิว/คอมเมนต์ที่มี) พร้อมบอกวิธีพิมพ์อัปเดตยอดวิวจริงของแต่ละตอนเพื่อวิเคราะห์สูตรที่ปังที่สุด',
     'act:hyperframes:list':
@@ -468,7 +468,7 @@ export function resolveActionPrompt(callbackData: string): string | null {
     'act:hyperframes:drive':
       'แสดงรายการไฟล์วิดีโอ MP4 และรูปปกล่าสุดใน Google Drive โฟลเดอร์ hyperframes-studio (ID: 1d9Vucj7nlQ0Dygxd8pAWHqkcgRCPSEBz) พร้อมลิงก์เปิดดู',
     'act:hyperframes:v11_health':
-      'ตรวจสอบสถานะระบบ HyperFrames Studio v12.0 ทั้ง 4 ระบบใน /home/antigravity/shc08032545/hyperframes-studio/v12_engine/ (cartography_pro + thailand_provinces.geojson 77 จังหวัด, svg_explainer_engine, video_broll_engine, depth_text_mask) และ 6 ระบบใน v11_engine/ (hyperframes CLI, stable-ts + PyThaiNLP, USED_MEDIA_REGISTRY.json v2.0 PHash, Depth-Anything-V2-Small cache, Cinema Color Grading, VIDEO_PRODUCTION_RULES.md) พร้อมพื้นที่ดิสก์คงเหลือ แล้วสรุปเป็นภาษาไทยแบบกระชับ',
+      'ตรวจสอบสถานะระบบ HyperFrames Studio v12.1 ทั้ง 5 ระบบใน /home/antigravity/shc08032545/hyperframes-studio/v12_engine/ (episode_standard.py Single Source of Truth, cartography_pro + thailand_provinces.geojson 77 จังหวัด, svg_explainer_engine, video_broll_engine, depth_text_mask) และ 6 ระบบใน v11_engine/ + 10 กฎเหล็ก Auto-Block ใน v9_engine/qa_checker.py พร้อมพื้นที่ดิสก์คงเหลือ แล้วสรุปเป็นภาษาไทยแบบกระชับ',
     'act:hyperframes:toolkit':
       'สรุปเครื่องมือ Video Production Toolkit ทั้ง 4 หมวดที่ติดตั้งไว้ใน /home/antigravity/video-toolkit/README.md และระบบ v12_engine/ + v11_engine/ + v10_engine/ + v9_engine/ พร้อมสถานะพื้นที่ดิสก์คงเหลือ',
     'act:bridge:status':
