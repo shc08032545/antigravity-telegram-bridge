@@ -9,5 +9,6 @@ tmp/
 uploads/
 .relay-offset
 .relay-offset-*
+.relay-cache-*
 .relay-model.json
 .relay-uploads/

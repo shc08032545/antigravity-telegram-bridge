@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import fs from 'node:fs/promises';
 import { Api, InputFile } from 'grammy';
 import { loadConfig, resolveBotToken } from '../config.js';
@@ -8,6 +9,8 @@ import {
   TELEGRAM_MAX_LENGTH,
 } from '../telegram/formatter.js';
 import { buildMainMenu, buildModelMenu } from './menu.js';
+
+dns.setDefaultResultOrder('ipv4first');
 
 interface CliArgs {
   botId?: string;
@@ -122,7 +125,7 @@ async function main(): Promise<void> {
   let markdown = args.text ?? '';
   if (args.file) {
     markdown = await fs.readFile(args.file, 'utf-8');
-  } else if (!markdown) {
+  } else if (!markdown && !args.photo && !args.document && !args.video) {
     markdown = await readStdin();
   }
   markdown = markdown.trim();

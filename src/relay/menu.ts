@@ -23,6 +23,10 @@ export const BOT_COMMANDS = [
   { command: 'status', description: '⚙️ สถานะ & ตั้งค่า' },
 ];
 
+export function getMenuCommandsSignature(): string {
+  return JSON.stringify(BOT_COMMANDS);
+}
+
 /**
  * Clears stale command scopes (e.g. old all_private_chats overrides)
  * and registers BOT_COMMANDS cleanly on both default and all_private_chats.
@@ -31,20 +35,25 @@ export async function syncTelegramMenuCommands(
   api: Api,
   chatIds: number[] = [],
 ): Promise<void> {
-  await api.deleteMyCommands({ scope: { type: 'all_private_chats' } }).catch(() => undefined);
-  await api.deleteMyCommands({ scope: { type: 'all_group_chats' } }).catch(() => undefined);
-  for (const chatId of chatIds) {
-    await api
-      .deleteMyCommands({ scope: { type: 'chat', chat_id: chatId } })
-      .catch(() => undefined);
-  }
-  await api.setMyCommands(BOT_COMMANDS).catch(() => undefined);
-  await api
-    .setMyCommands(BOT_COMMANDS, { scope: { type: 'all_private_chats' } })
-    .catch(() => undefined);
-  await api
-    .setChatMenuButton({ menu_button: { type: 'commands' } })
-    .catch(() => undefined);
+  const uniqueChatIds = Array.from(new Set(chatIds));
+  await Promise.all([
+    api.deleteMyCommands({ scope: { type: 'all_private_chats' } }).catch(() => undefined),
+    api.deleteMyCommands({ scope: { type: 'all_group_chats' } }).catch(() => undefined),
+    ...uniqueChatIds.map((chatId) =>
+      api
+        .deleteMyCommands({ scope: { type: 'chat', chat_id: chatId } })
+        .catch(() => undefined),
+    ),
+  ]);
+  await Promise.all([
+    api.setMyCommands(BOT_COMMANDS).catch(() => undefined),
+    api
+      .setMyCommands(BOT_COMMANDS, { scope: { type: 'all_private_chats' } })
+      .catch(() => undefined),
+    api
+      .setChatMenuButton({ menu_button: { type: 'commands' } })
+      .catch(() => undefined),
+  ]);
 }
 
 export function buildMainMenu(): MenuScreen {

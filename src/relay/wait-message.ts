@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import dns from 'node:dns';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -9,6 +10,7 @@ import {
   buildMainMenu,
   buildModelMenu,
   buildSubMenu,
+  getMenuCommandsSignature,
   resolveActionPrompt,
   syncTelegramMenuCommands,
 } from './menu.js';
@@ -19,12 +21,26 @@ import {
   type RelayModelTier,
 } from './modelState.js';
 
+dns.setDefaultResultOrder('ipv4first');
+
 const execFileAsync = promisify(execFile);
 const PRIMARY_OFFSET_FILE = path.resolve('.relay-offset');
 const UPLOADS_DIR = path.resolve('.relay-uploads');
+const MENU_SYNC_TTL_MS = 24 * 60 * 60 * 1000;
+
+interface BotCache {
+  username?: string;
+  menuSignature?: string;
+  menuSyncedAt?: number;
+  webhookCleared?: boolean;
+}
 
 function offsetFileForBot(botId: string, isPrimary: boolean): string {
   return isPrimary ? PRIMARY_OFFSET_FILE : path.resolve(`.relay-offset-${botId}`);
+}
+
+function cacheFileForBot(botId: string): string {
+  return path.resolve(`.relay-cache-${botId}.json`);
 }
 
 function sanitizeFileName(raw: string): string {
@@ -43,6 +59,20 @@ async function readOffset(offsetFile: string): Promise<number> {
 
 async function writeOffset(offsetFile: string, offset: number): Promise<void> {
   await fs.writeFile(offsetFile, `${offset}\n`, 'utf-8');
+}
+
+async function readBotCache(cacheFile: string): Promise<BotCache> {
+  try {
+    const raw = await fs.readFile(cacheFile, 'utf-8');
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as BotCache) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function writeBotCache(cacheFile: string, data: BotCache): Promise<void> {
+  await fs.writeFile(cacheFile, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
 }
 
 async function downloadTelegramFile(
@@ -105,20 +135,73 @@ async function pollBot(
   isPrimary: boolean,
   controller: AbortController,
   tryClaim: () => boolean,
+  forceSyncMenu: boolean,
 ): Promise<void> {
   const botId = getBotIdFromToken(botToken);
   const offsetFile = offsetFileForBot(botId, isPrimary);
+  const cacheFile = cacheFileForBot(botId);
   const api = new Api(botToken);
-  let offset = await readOffset(offsetFile);
+  const [loadedOffset, cache] = await Promise.all([
+    readOffset(offsetFile),
+    readBotCache(cacheFile),
+  ]);
+  let offset = loadedOffset;
+  let botUsername = cache.username || botId;
 
-  await api.deleteWebhook({ drop_pending_updates: false }).catch(() => undefined);
-  const me = await api.getMe().catch(() => null);
-  const botUsername = me?.username ?? botId;
+  const sig = getMenuCommandsSignature();
+  const needsMenuSync =
+    forceSyncMenu ||
+    cache.menuSignature !== sig ||
+    Date.now() - (cache.menuSyncedAt ?? 0) > MENU_SYNC_TTL_MS;
+  const needsWebhookClear = !cache.webhookCleared;
+  const needsUsername = !cache.username;
 
-  await syncTelegramMenuCommands(api, [
-    ...config.allowedUserIds,
-    ...config.allowedChatIds,
-  ]).catch(() => undefined);
+  if (needsWebhookClear || needsUsername || needsMenuSync) {
+    void (async () => {
+      const nextCache: BotCache = { ...cache };
+      const tasks: Promise<void>[] = [];
+      if (needsWebhookClear) {
+        tasks.push(
+          api
+            .deleteWebhook({ drop_pending_updates: false })
+            .then(() => {
+              nextCache.webhookCleared = true;
+            })
+            .catch(() => undefined),
+        );
+      }
+      if (needsUsername) {
+        tasks.push(
+          api
+            .getMe()
+            .then((me) => {
+              if (me?.username) {
+                botUsername = me.username;
+                nextCache.username = me.username;
+              }
+            })
+            .catch(() => undefined),
+        );
+      }
+      if (needsMenuSync) {
+        tasks.push(
+          syncTelegramMenuCommands(api, [
+            ...config.allowedUserIds,
+            ...config.allowedChatIds,
+          ])
+            .then(() => {
+              nextCache.menuSignature = sig;
+              nextCache.menuSyncedAt = Date.now();
+            })
+            .catch(() => undefined),
+        );
+      }
+      await Promise.all(tasks);
+      if (!controller.signal.aborted) {
+        await writeBotCache(cacheFile, nextCache).catch(() => undefined);
+      }
+    })().catch(() => undefined);
+  }
 
   const maxBytes = config.maxFileSizeMb * 1024 * 1024;
 
@@ -138,6 +221,10 @@ async function pollBot(
         return;
       }
       const msg = err instanceof Error ? err.message : String(err);
+      if (msg.toLowerCase().includes('webhook')) {
+        await api.deleteWebhook({ drop_pending_updates: false }).catch(() => undefined);
+        continue;
+      }
       console.error(`[relay:wait:${botUsername}] getUpdates error: ${msg}`);
       await new Promise((r) => setTimeout(r, 3000));
       continue;
@@ -594,8 +681,10 @@ function parseBotFilter(argv: string[]): Set<string> | null {
 }
 
 async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
   const config = loadConfig();
-  const botFilter = parseBotFilter(process.argv.slice(2));
+  const botFilter = parseBotFilter(argv);
+  const forceSyncMenu = argv.includes('--sync-menu');
   const selectedTokens = botFilter
     ? config.telegramBotTokens.filter((token) => botFilter.has(getBotIdFromToken(token)))
     : config.telegramBotTokens;
@@ -617,7 +706,14 @@ async function main(): Promise<void> {
   const primaryBotId = getBotIdFromToken(config.telegramBotToken);
   await Promise.all(
     selectedTokens.map((token) =>
-      pollBot(config, token, getBotIdFromToken(token) === primaryBotId, controller, tryClaim),
+      pollBot(
+        config,
+        token,
+        getBotIdFromToken(token) === primaryBotId,
+        controller,
+        tryClaim,
+        forceSyncMenu,
+      ),
     ),
   );
 }

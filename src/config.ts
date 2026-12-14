@@ -1,5 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 import type { LogLevel } from './utils/logger.js';
@@ -143,6 +144,14 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
 
 export function loadConfig(): AppConfig {
   dotenv.config();
+  if (!process.env.TELEGRAM_BOT_TOKEN) {
+    const fallbackEnv = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '..',
+      '.env',
+    );
+    dotenv.config({ path: fallbackEnv });
+  }
   return parseConfig(process.env);
 }
 
