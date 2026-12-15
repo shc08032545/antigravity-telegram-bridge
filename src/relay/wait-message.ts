@@ -22,11 +22,10 @@ import {
 } from './modelState.js';
 import {
   detectDriveFolderUpscale,
-  handleBatchFolderAutoUpscale,
   handleGpuStatusDirect,
-  handleSingleVideoAutoUpscale,
   isGpuStatusQuery,
   shouldAutoUpscaleVideo,
+  spawnDetachedUpscaleJob,
 } from './autoUpscale.js';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -213,6 +212,66 @@ async function pollBot(
 
   const maxBytes = config.maxFileSizeMb * 1024 * 1024;
 
+  interface PendingBurstItem {
+    localPath: string;
+    caption: string;
+    videoMeta: { width?: number; height?: number; duration?: number } | null;
+  }
+  const pendingBursts = new Map<
+    number,
+    { items: PendingBurstItem[]; timer: ReturnType<typeof setTimeout> }
+  >();
+
+  const flushVideoBurst = async (targetChatId: number): Promise<void> => {
+    const entry = pendingBursts.get(targetChatId);
+    if (!entry) return;
+    pendingBursts.delete(targetChatId);
+    if (entry.items.length === 1) {
+      const only = entry.items[0]!;
+      spawnDetachedUpscaleJob({
+        kind: 'single',
+        botId,
+        chatId: targetChatId,
+        localVideoPath: only.localPath,
+        caption: only.caption,
+        videoMeta: only.videoMeta,
+      });
+      return;
+    }
+    const batchDir = `/tmp/tg_batch_${Date.now()}_${targetChatId}`;
+    await fs.mkdir(batchDir, { recursive: true });
+    const combinedText = entry.items.map((x) => x.caption).filter(Boolean).join(' ');
+    for (let i = 0; i < entry.items.length; i += 1) {
+      const it = entry.items[i]!;
+      const idxStr = String(i + 1).padStart(2, '0');
+      await fs.copyFile(
+        it.localPath,
+        path.join(batchDir, `clip_${idxStr}_${path.basename(it.localPath)}`),
+      );
+    }
+    spawnDetachedUpscaleJob({
+      kind: 'local_folder',
+      botId,
+      chatId: targetChatId,
+      localFolderPath: batchDir,
+      rawText: combinedText,
+    });
+  };
+
+  const enqueueVideoBurst = (targetChatId: number, item: PendingBurstItem): void => {
+    const existing = pendingBursts.get(targetChatId);
+    if (existing) {
+      clearTimeout(existing.timer);
+      existing.items.push(item);
+      existing.timer = setTimeout(() => void flushVideoBurst(targetChatId), 4000);
+    } else {
+      pendingBursts.set(targetChatId, {
+        items: [item],
+        timer: setTimeout(() => void flushVideoBurst(targetChatId), 4000),
+      });
+    }
+  };
+
   while (!controller.signal.aborted) {
     let updates;
     try {
@@ -360,24 +419,24 @@ async function pollBot(
           if (data === 'upscale:gpu') {
             await handleGpuStatusDirect(api, chatId);
           } else if (data === 'upscale:inbox_t4') {
-            await handleBatchFolderAutoUpscale({
-              api,
+            spawnDetachedUpscaleJob({
+              kind: 'drive_folder',
               botId,
               chatId,
               driveFolderRef: 'inbox',
               rawText: '/upscale_inbox T4',
             });
           } else if (data === 'upscale:inbox_l4') {
-            await handleBatchFolderAutoUpscale({
-              api,
+            spawnDetachedUpscaleJob({
+              kind: 'drive_folder',
               botId,
               chatId,
               driveFolderRef: 'inbox',
               rawText: '/upscale_inbox L4',
             });
           } else if (data === 'upscale:inbox_hq') {
-            await handleBatchFolderAutoUpscale({
-              api,
+            spawnDetachedUpscaleJob({
+              kind: 'drive_folder',
               botId,
               chatId,
               driveFolderRef: 'inbox',
@@ -677,8 +736,8 @@ async function pollBot(
       const driveFolderRef = !hasAttachment ? detectDriveFolderUpscale(rawText) : null;
       if (driveFolderRef) {
         await commitOffset();
-        await handleBatchFolderAutoUpscale({
-          api,
+        spawnDetachedUpscaleJob({
+          kind: 'drive_folder',
           botId,
           chatId,
           driveFolderRef,
@@ -739,11 +798,8 @@ async function pollBot(
         }
 
         if (directPath) {
-          await handleSingleVideoAutoUpscale({
-            api,
-            botId,
-            chatId,
-            localVideoPath: directPath,
+          enqueueVideoBurst(chatId, {
+            localPath: directPath,
             caption: rawText,
             videoMeta: directMeta,
           });

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -293,4 +293,118 @@ export async function handleBatchFolderAutoUpscale(params: {
       await api.sendMessage(chatId, errText, { parse_mode: 'HTML' }).catch(() => undefined);
     }
   }
+}
+
+export async function handleLocalBatchAutoUpscale(params: {
+  api: Api;
+  botId: string;
+  chatId: number;
+  localFolderPath: string;
+  rawText: string;
+}): Promise<void> {
+  const { api, botId, chatId, localFolderPath, rawText } = params;
+  const opts = parseUpscaleOptions(rawText);
+  const files = fs.existsSync(localFolderPath) ? fs.readdirSync(localFolderPath) : [];
+  const gpu =
+    !/\b(t4|l4|g4|a100|h100)\b/i.test(rawText) && files.length >= 4 ? 'L4' : opts.gpu;
+
+  const ack = await api
+    .sendMessage(
+      chatId,
+      `🔥 <b>รวมคลิปส่งรวดเดียว ${files.length} ไฟล์เข้า 1 เซสชัน Colab ${gpu} GPU (0% โควตา Antigravity)</b>\nกำลังอัปสเกลทั้งหมดเป็น <b>${opts.target}p</b> (${opts.model} • Batch FP16) แล้ว Push ขึ้น Google Drive อัตโนมัติ (รันแยกโปรเซสไม่โดนตัดรอบ 10 นาที)...`,
+      { parse_mode: 'HTML' },
+    )
+    .catch(() => null);
+
+  const args = [
+    UPSCALE_SCRIPT,
+    '--local-folder',
+    localFolderPath,
+    '--upload-drive-folder',
+    DEFAULT_OUTBOX_ID,
+    '--gpu',
+    gpu,
+    '--model',
+    opts.model,
+    '--target',
+    String(opts.target),
+    '--bot',
+    botId,
+    '--status-chat',
+    String(chatId),
+  ];
+  if (ack?.message_id) {
+    args.push('--status-msg', String(ack.message_id));
+  }
+
+  try {
+    const { stdout } = await execFileAsync('python3', args, {
+      timeout: 35 * 60 * 1000,
+      maxBuffer: 15 * 1024 * 1024,
+    });
+    const parsed = JSON.parse(stdout.trim()) as {
+      total_clips?: number;
+      succeeded?: number;
+      failed?: Array<{ file: string; error: string }>;
+      total_gpu_elapsed_sec?: number;
+      wall_elapsed_sec?: number;
+      colab_balance_after?: string;
+      output_drive_folder_url?: string;
+    };
+
+    const failNote =
+      parsed.failed && parsed.failed.length > 0
+        ? `\n⚠️ ไม่สำเร็จ ${parsed.failed.length} ไฟล์: ${parsed.failed.map((f) => f.file).join(', ')}`
+        : '';
+
+    const summary = [
+      `🎉 <b>อัปสเกลครบชุด ${parsed.succeeded ?? 0}/${parsed.total_clips ?? files.length} คลิป และ Push ขึ้น Google Drive แล้ว! (0% โควตา Antigravity)</b>`,
+      `• ความละเอียด: <b>${opts.target}p</b> (${gpu} • ${opts.model} • Batch FP16)`,
+      `• เวลา GPU รวม: <b>${parsed.total_gpu_elapsed_sec ?? '?'} วิ</b> (รวมอัปโหลดทั้งหมด: ${parsed.wall_elapsed_sec ?? '?'} วิ)`,
+      `• ปิด Colab GPU คืนแล้ว • ยอดคงเหลือ: <b>${escapeHtml(String(parsed.colab_balance_after ?? 'ตรวจด้วย /gpu'))}</b>${failNote}`,
+      '',
+      `☁️ <b>เปิดโฟลเดอร์ไฟล์ ${opts.target}p ทั้งหมดบน Google Drive:</b>`,
+      parsed.output_drive_folder_url ?? '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    if (ack?.message_id) {
+      await api
+        .editMessageText(chatId, ack.message_id, summary, { parse_mode: 'HTML' })
+        .catch(() => undefined);
+    } else {
+      await api.sendMessage(chatId, summary, { parse_mode: 'HTML' }).catch(() => undefined);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const errText = `❌ <b>อัปสเกลชุดคลิปไม่สำเร็จ (ปิด Colab GPU คืนแล้ว)</b>\n<pre>${escapeHtml(msg.slice(-900))}</pre>`;
+    if (ack?.message_id) {
+      await api
+        .editMessageText(chatId, ack.message_id, errText, { parse_mode: 'HTML' })
+        .catch(() => undefined);
+    } else {
+      await api.sendMessage(chatId, errText, { parse_mode: 'HTML' }).catch(() => undefined);
+    }
+  } finally {
+    try {
+      fs.rmSync(localFolderPath, { recursive: true, force: true });
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function spawnDetachedUpscaleJob(spec: Record<string, unknown>): void {
+  const tmpDir = '/tmp/tg_upscale_jobs';
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const specPath = path.join(tmpDir, `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.json`);
+  fs.writeFileSync(specPath, JSON.stringify(spec), 'utf-8');
+  const runnerPath = path.resolve('dist/relay/run-upscale-job.js');
+  const child = spawn(process.execPath, [runnerPath, specPath], {
+    cwd: path.resolve('.'),
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.unref();
 }
