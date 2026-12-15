@@ -97,7 +97,7 @@ async function downloadTelegramFile(
   let lastErr: unknown;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
       if (!res.ok) {
         throw new Error(`Download failed with HTTP ${res.status}`);
       }
@@ -115,7 +115,7 @@ async function downloadTelegramFile(
 
   // Fallback to curl -4 (forces IPv4 and handles transient Node undici issues)
   try {
-    await execFileAsync('curl', ['-4', '-fsSL', '--max-time', '25', '-o', target, url]);
+    await execFileAsync('curl', ['-4', '-fsSL', '--max-time', '60', '-o', target, url]);
     const stat = await fs.stat(target);
     if (stat.size > maxBytes) {
       await fs.unlink(target).catch(() => undefined);
@@ -593,7 +593,13 @@ async function pollBot(
         return;
       }
 
-      const hasAttachment = Boolean((msg.photo && msg.photo.length > 0) || msg.document);
+      const hasAttachment = Boolean(
+        (msg.photo && msg.photo.length > 0) ||
+          msg.video ||
+          msg.animation ||
+          msg.video_note ||
+          msg.document,
+      );
       if (!rawText && !hasAttachment) {
         await commitOffset();
         continue;
@@ -604,8 +610,19 @@ async function pollBot(
 
       let attachmentPath: string | null = null;
       let attachmentError: string | null = null;
+      let attachmentType: string | null = null;
+      let videoMeta: {
+        width?: number;
+        height?: number;
+        duration?: number;
+        fileSize?: number;
+        mimeType?: string;
+      } | null = null;
+
+      const mediaMaxBytes = Math.max(maxBytes, 20 * 1024 * 1024);
 
       if (msg.photo && msg.photo.length > 0) {
+        attachmentType = 'photo';
         const largest = msg.photo[msg.photo.length - 1];
         if (largest) {
           try {
@@ -620,14 +637,78 @@ async function pollBot(
             attachmentError = err instanceof Error ? err.message : String(err);
           }
         }
+      } else if (msg.video) {
+        attachmentType = 'video';
+        videoMeta = {
+          width: msg.video.width,
+          height: msg.video.height,
+          duration: msg.video.duration,
+          fileSize: msg.video.file_size,
+          mimeType: msg.video.mime_type,
+        };
+        if (msg.video.file_size && msg.video.file_size > 20 * 1024 * 1024) {
+          attachmentError = `วิดีโอขนาด ${(msg.video.file_size / (1024 * 1024)).toFixed(1)} MB เกินขีดจำกัดโหลด 20 MB ของ Telegram Bot API — กรุณาส่งเป็นลิงก์ Google Drive แทนครับ`;
+        } else {
+          try {
+            attachmentPath = await downloadTelegramFile(
+              api,
+              botToken,
+              msg.video.file_id,
+              msg.video.file_name ?? `video_${Date.now()}.mp4`,
+              mediaMaxBytes,
+            );
+          } catch (err) {
+            attachmentError = err instanceof Error ? err.message : String(err);
+          }
+        }
+      } else if (msg.animation) {
+        attachmentType = 'animation';
+        videoMeta = {
+          width: msg.animation.width,
+          height: msg.animation.height,
+          duration: msg.animation.duration,
+          fileSize: msg.animation.file_size,
+          mimeType: msg.animation.mime_type,
+        };
+        try {
+          attachmentPath = await downloadTelegramFile(
+            api,
+            botToken,
+            msg.animation.file_id,
+            msg.animation.file_name ?? `animation_${Date.now()}.mp4`,
+            mediaMaxBytes,
+          );
+        } catch (err) {
+          attachmentError = err instanceof Error ? err.message : String(err);
+        }
+      } else if (msg.video_note) {
+        attachmentType = 'video_note';
+        videoMeta = {
+          width: msg.video_note.length,
+          height: msg.video_note.length,
+          duration: msg.video_note.duration,
+          fileSize: msg.video_note.file_size,
+        };
+        try {
+          attachmentPath = await downloadTelegramFile(
+            api,
+            botToken,
+            msg.video_note.file_id,
+            `video_note_${Date.now()}.mp4`,
+            mediaMaxBytes,
+          );
+        } catch (err) {
+          attachmentError = err instanceof Error ? err.message : String(err);
+        }
       } else if (msg.document) {
+        attachmentType = 'document';
         try {
           attachmentPath = await downloadTelegramFile(
             api,
             botToken,
             msg.document.file_id,
             msg.document.file_name ?? `file_${Date.now()}.bin`,
-            maxBytes,
+            mediaMaxBytes,
           );
         } catch (err) {
           attachmentError = err instanceof Error ? err.message : String(err);
@@ -635,14 +716,15 @@ async function pollBot(
       }
 
       await api.sendChatAction(chatId, 'typing').catch(() => undefined);
+      const ackText = attachmentPath
+        ? videoMeta?.width && videoMeta?.height
+          ? `⏳ รับวิดีโอ <code>${escapeHtml(path.basename(attachmentPath))}</code> (${videoMeta.width}×${videoMeta.height}) แล้ว กำลังดำเนินการ...`
+          : `⏳ รับคำสั่งพร้อมไฟล์ <code>${escapeHtml(path.basename(attachmentPath))}</code> แล้ว กำลังให้ Antigravity ดำเนินการ...`
+        : attachmentError
+          ? `⚠️ รับข้อความแล้ว แต่โหลดไฟล์แนบไม่สำเร็จ: ${escapeHtml(attachmentError)}`
+          : '⏳ รับคำสั่งแล้ว กำลังให้ Antigravity ดำเนินการ...';
       const ack = await api
-        .sendMessage(
-          chatId,
-          attachmentPath
-            ? `⏳ รับคำสั่งพร้อมไฟล์ <code>${escapeHtml(path.basename(attachmentPath))}</code> แล้ว กำลังให้ Antigravity ดำเนินการ...`
-            : '⏳ รับคำสั่งแล้ว กำลังให้ Antigravity ดำเนินการ...',
-          { parse_mode: 'HTML' },
-        )
+        .sendMessage(chatId, ackText, { parse_mode: 'HTML' })
         .catch(() => null);
 
       console.log(
@@ -658,6 +740,8 @@ async function pollBot(
           text: rawText,
           selectedModel: loadModelState(),
           attachmentPath,
+          attachmentType,
+          videoMeta,
           attachmentError,
         }),
       );
