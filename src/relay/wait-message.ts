@@ -20,6 +20,14 @@ import {
   type GeminiApiModel,
   type RelayModelTier,
 } from './modelState.js';
+import {
+  detectDriveFolderUpscale,
+  handleBatchFolderAutoUpscale,
+  handleGpuStatusDirect,
+  handleSingleVideoAutoUpscale,
+  isGpuStatusQuery,
+  shouldAutoUpscaleVideo,
+} from './autoUpscale.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -602,6 +610,96 @@ async function pollBot(
       );
       if (!rawText && !hasAttachment) {
         await commitOffset();
+        continue;
+      }
+
+      // === ZERO-ANTIGRAVITY-QUOTA DIRECT HANDLERS (0 tokens!) ===
+      if (!hasAttachment && isGpuStatusQuery(rawText)) {
+        await commitOffset();
+        await handleGpuStatusDirect(api, chatId);
+        continue;
+      }
+
+      const driveFolderRef = !hasAttachment ? detectDriveFolderUpscale(rawText) : null;
+      if (driveFolderRef) {
+        await commitOffset();
+        await handleBatchFolderAutoUpscale({
+          api,
+          botId,
+          chatId,
+          driveFolderRef,
+          rawText,
+        });
+        continue;
+      }
+
+      if ((msg.video || msg.animation || msg.video_note) && shouldAutoUpscaleVideo(rawText)) {
+        await commitOffset();
+        const mediaMaxBytesDirect = Math.max(maxBytes, 20 * 1024 * 1024);
+        let directPath: string | null = null;
+        let directErr: string | null = null;
+        let directMeta: { width?: number; height?: number; duration?: number } | null = null;
+        if (msg.video) {
+          directMeta = { width: msg.video.width, height: msg.video.height, duration: msg.video.duration };
+          if (msg.video.file_size && msg.video.file_size > 20 * 1024 * 1024) {
+            directErr = `วิดีโอขนาด ${(msg.video.file_size / (1024 * 1024)).toFixed(1)} MB เกิน 20 MB — กรุณาอัปโหลดลง Google Drive แล้วส่งลิงก์โฟลเดอร์พร้อมพิมพ์ /upscale_folder แทนครับ`;
+          } else {
+            try {
+              directPath = await downloadTelegramFile(
+                api,
+                botToken,
+                msg.video.file_id,
+                msg.video.file_name ?? `video_${Date.now()}.mp4`,
+                mediaMaxBytesDirect,
+              );
+            } catch (err) {
+              directErr = err instanceof Error ? err.message : String(err);
+            }
+          }
+        } else if (msg.animation) {
+          directMeta = { width: msg.animation.width, height: msg.animation.height, duration: msg.animation.duration };
+          try {
+            directPath = await downloadTelegramFile(
+              api,
+              botToken,
+              msg.animation.file_id,
+              msg.animation.file_name ?? `animation_${Date.now()}.mp4`,
+              mediaMaxBytesDirect,
+            );
+          } catch (err) {
+            directErr = err instanceof Error ? err.message : String(err);
+          }
+        } else if (msg.video_note) {
+          directMeta = { width: msg.video_note.length, height: msg.video_note.length, duration: msg.video_note.duration };
+          try {
+            directPath = await downloadTelegramFile(
+              api,
+              botToken,
+              msg.video_note.file_id,
+              `video_note_${Date.now()}.mp4`,
+              mediaMaxBytesDirect,
+            );
+          } catch (err) {
+            directErr = err instanceof Error ? err.message : String(err);
+          }
+        }
+
+        if (directPath) {
+          await handleSingleVideoAutoUpscale({
+            api,
+            botId,
+            chatId,
+            localVideoPath: directPath,
+            caption: rawText,
+            videoMeta: directMeta,
+          });
+        } else {
+          await api
+            .sendMessage(chatId, `⚠️ โหลดวิดีโอไม่สำเร็จ: ${escapeHtml(directErr ?? 'unknown error')}`, {
+              parse_mode: 'HTML',
+            })
+            .catch(() => undefined);
+        }
         continue;
       }
 
