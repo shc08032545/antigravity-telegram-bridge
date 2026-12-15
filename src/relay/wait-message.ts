@@ -354,6 +354,59 @@ async function pollBot(
           continue;
         }
 
+        if (data.startsWith('upscale:')) {
+          await commitOffset();
+          await api.answerCallbackQuery(cb.id, { text: '⚡ กำลังดำเนินการ (0% โควตา Antigravity)...' }).catch(() => undefined);
+          if (data === 'upscale:gpu') {
+            await handleGpuStatusDirect(api, chatId);
+          } else if (data === 'upscale:inbox_t4') {
+            await handleBatchFolderAutoUpscale({
+              api,
+              botId,
+              chatId,
+              driveFolderRef: 'inbox',
+              rawText: '/upscale_inbox T4',
+            });
+          } else if (data === 'upscale:inbox_l4') {
+            await handleBatchFolderAutoUpscale({
+              api,
+              botId,
+              chatId,
+              driveFolderRef: 'inbox',
+              rawText: '/upscale_inbox L4',
+            });
+          } else if (data === 'upscale:inbox_hq') {
+            await handleBatchFolderAutoUpscale({
+              api,
+              botId,
+              chatId,
+              driveFolderRef: 'inbox',
+              rawText: '/upscale_inbox L4 hq',
+            });
+          } else if (data === 'upscale:links') {
+            await api
+              .sendMessage(
+                chatId,
+                [
+                  '📂 <b>ลิงก์โฟลเดอร์ Google Drive &amp; วิธีสั่งงาน (0% โควตา Antigravity)</b>',
+                  '',
+                  '📥 <b>โฟลเดอร์ Inbox (โยนฟุตเทจ 15 คลิปลงที่นี่):</b>',
+                  'https://drive.google.com/drive/folders/1aQmE-82-7KmapZRE0XeRPyzCRC7eePgZ',
+                  '',
+                  '📤 <b>โฟลเดอร์ Outbox (ผลลัพธ์ 1080p):</b>',
+                  'https://drive.google.com/drive/folders/1uYOEvrxyei_9NDMTr8G-1k1tPwOrJ6QB',
+                  '',
+                  '💡 <b>สั่งอัปสเกลโฟลเดอร์ไหนก็ได้ใน Drive ของคุณ:</b>',
+                  '<code>/upscale_folder https://drive.google.com/drive/folders/ไอดีโฟลเดอร์ L4</code>',
+                  '• ระบบจะดึงครบทุกคลิป → อัปสเกล 1080p ใน 1 เซสชัน Colab GPU → สร้างโฟลเดอร์ย่อย <code>1080p_upscaled</code> แล้ว Push กลับขึ้น Drive อัตโนมัติ!',
+                ].join('\n'),
+                { parse_mode: 'HTML' },
+              )
+              .catch(() => undefined);
+          }
+          continue;
+        }
+
         if (data === 'sys:standby') {
           if (!tryClaim()) return;
           await commitOffset();
@@ -463,6 +516,7 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
+        '/upscale': 'upscale',
         '/model': 'model',
         '/quota': 'quota',
         '/affiliate': 'affiliate',

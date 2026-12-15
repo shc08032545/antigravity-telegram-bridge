@@ -15,6 +15,9 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
+  { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
+  { command: 'gpu', description: '🖥️ เช็ก Colab GPU (0% โควตา)' },
+  { command: 'upscale_inbox', description: '📦 อัปสเกลทั้งโฟลเดอร์ Inbox' },
   { command: 'hyperframes', description: '🎞 สารคดี v12.0' },
   { command: 'history', description: '🏛️ History AI 20 ฉาก' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI' },
@@ -58,6 +61,9 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
+    .text('⚡ อัปสเกล 1080p', 'menu:upscale')
+    .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
+    .row()
     .text('🎞 สารคดี v12.0', 'menu:hyperframes')
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
     .row()
@@ -82,6 +88,29 @@ export function buildMainMenu(): MenuScreen {
 export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'main') {
     return buildMainMenu();
+  }
+
+  if (section === 'upscale') {
+    const kb = new InlineKeyboard()
+      .text('🖥️ เช็ก Colab GPU (0% โควตา)', 'upscale:gpu')
+      .row()
+      .text('📦 อัปสเกล Inbox (T4 ประหยัด)', 'upscale:inbox_t4')
+      .text('🚀 อัปสเกล Inbox (L4 เร็ว 3x)', 'upscale:inbox_l4')
+      .row()
+      .text('✨ Inbox HQ (L4 + x4plus)', 'upscale:inbox_hq')
+      .text('📂 ลิงก์ Drive & วิธีใช้', 'upscale:links')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '⚡ <b>ระบบอัปสเกล 360p → 1080p (Colab GPU • 0% โควตา Antigravity)</b>',
+        '• <b>คลิปเดี่ยว:</b> ส่งไฟล์วิดีโอเข้าแชทนี้ตรงๆ (ใส่แคปชัน <code>L4</code> / <code>hq</code> / <code>anime</code> ได้)',
+        '• <b>ทั้งโฟลเดอร์ (เช่น 15 คลิป):</b> พิมพ์ <code>/upscale_folder ลิงก์โฟลเดอร์Drive</code> (เติม <code>L4</code> ได้)',
+        '• <b>โยนลง Inbox:</b> ใส่ไฟล์ใน <code>MyDrive/video-upscaler-colab/inbox/</code> แล้วกดปุ่มด้านล่าง ระบบเปิด 1 GPU Session อัปสเกลรวดเดียว + Push ขึ้น Drive + ปิด GPU คืนอัตโนมัติ!',
+      ].join('\n'),
+      reply_markup: kb,
+    };
   }
 
   if (section === 'history_studio') {
