@@ -15,6 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
+  { command: 'qwen', description: '🎨 Qwen-Image-2.1 เจน/แก้รูป (Colab)' },
   { command: 'h3', description: '🎥 MiniMax-H3 เจนคลิป+เสียง (Colab)' },
   { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
   { command: 'gpu', description: '🖥️ เช็ก Colab GPU (0% โควตา)' },
@@ -63,22 +64,24 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎥 MiniMax-H3 (Colab)', 'menu:minimax_h3')
+    .text('🎨 Qwen-Image-2.1', 'menu:qwen_image')
+    .text('🎥 MiniMax-H3', 'menu:minimax_h3')
+    .row()
     .text('⚡ อัปสเกล 1080p', 'menu:upscale')
-    .row()
     .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
+    .row()
     .text('💼 พอร์ตหลัก (US)', 'menu:portfolio')
-    .row()
     .text('📊 หุ้น & ข่าว', 'menu:market')
+    .row()
     .text('🎞 สารคดี v12.0', 'menu:hyperframes')
-    .row()
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
+    .row()
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
-    .row()
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
-    .text('🔋 เช็กโควตา', 'menu:quota')
     .row()
+    .text('🔋 เช็กโควตา', 'menu:quota')
     .text('☁️ Drive & ไฟล์', 'menu:tools')
+    .row()
     .text('⚙️ ตั้งค่า & สถานะ', 'menu:system');
 
   return {
@@ -93,6 +96,32 @@ export function buildMainMenu(): MenuScreen {
 export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'main') {
     return buildMainMenu();
+  }
+
+  if (section === 'qwen_image') {
+    const kb = new InlineKeyboard()
+      .text('⚡ เจนรูปไว Turbo (8-Step)', 'act:qwen:turbo')
+      .text('💎 เจนรูป Base 2K (40-Step)', 'act:qwen:base')
+      .row()
+      .text('🪄 แก้รูป / อ้างอิงสูงสุด 10 รูป', 'act:qwen:edit')
+      .row()
+      .text('✂️ เจน PNG พื้นหลังโปร่งใส (RGBA)', 'act:qwen:rgba')
+      .row()
+      .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
+      .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:qwen:stop_all')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🎨 <b>Qwen-Image-2.1 &amp; Turbo (Colab L4 • Unfiltered)</b>',
+        '• เจนรูปคมชัด + ตัวหนังสือเป๊ะ + แก้รูปด้วยภาพอ้างอิงสูงสุด <b>10 รูป</b> + <b>PNG พื้นหลังโปร่งใสแท้ (RGBA)</b>',
+        '• รันบน <b>Colab L4 (22 GB VRAM • 2.73 CU/hr)</b> ติดทันที ไม่มี Cloud Safety Filter ปิด GPU อัตโนมัติทุกครั้ง',
+        '',
+        'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/qwen พรอมป์ที่ต้องการ...</code> ได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
   }
 
   if (section === 'minimax_h3') {
@@ -534,6 +563,16 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:qwen:turbo':
+      'พร้อมเจนภาพด้วย Qwen-Image-2.1-Turbo (8-Step บน Colab L4 ผ่านคำสั่ง qwen-image • Unfiltered • ส่ง PNG เข้าแชท + อัปโหลด Drive + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (ค่าเริ่มต้น 9:16 1K หรือระบุ 2K ได้)',
+    'act:qwen:base':
+      'พร้อมเจนภาพความละเอียดสูงด้วย Qwen-Image-2.1 Base (40-Step 2K บน Colab L4 ผ่านคำสั่ง qwen-image --variant base --resolution 2k) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (9:16 / 16:9 / 1:1 / 3:4)',
+    'act:qwen:edit':
+      'พร้อมแก้รูปหรือรวมตัวละคร/ฉากด้วย Qwen-Image-2.1 Multi-Reference (รองรับภาพอ้างอิงสูงสุด 10 รูปผ่าน qwen-image --image ...) — ถามผู้ใช้สั้นๆ ให้ส่งรูปต้นฉบับพร้อมแคปชันคำสั่งแก้ไขได้เลย',
+    'act:qwen:rgba':
+      'พร้อมเจนภาพพื้นหลังโปร่งใสแท้ (Native RGBA PNG) ด้วย Qwen-Image-2.1 (--rgba บน Colab L4 ผ่านคำสั่ง qwen-image --rgba) — ถามผู้ใช้สั้นๆ ให้พิมพ์สิ่งที่ต้องการให้เจนเป็นภาพไดคัตโปร่งใสได้เลย',
+    'act:qwen:stop_all':
+      'รัน qwen-image --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
     'act:h3:t2va':
       'พร้อมสร้างวิดีโอ+เสียง 32kHz ด้วย MiniMax-H3 (โหมด t2va ผ่าน minimax-h3 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการ พร้อมระบุสัดส่วน (ค่าเริ่มต้น 9:16), ความยาว (5–15 วิ ค่าเริ่มต้น 5 วิ) และ GPU (L4/A100)',
     'act:h3:fl2va':

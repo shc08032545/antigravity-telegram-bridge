@@ -575,6 +575,8 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
+        '/qwen': 'qwen_image',
+        '/img': 'qwen_image',
         '/h3': 'minimax_h3',
         '/minimax': 'minimax_h3',
         '/minimax_h3': 'minimax_h3',
@@ -602,6 +604,38 @@ async function pollBot(
           })
           .catch(() => undefined);
         continue;
+      }
+
+      if (rawText.startsWith('/qwen ') || rawText.startsWith('/img ')) {
+        if (!tryClaim()) return;
+        await commitOffset();
+        const userPrompt = rawText.replace(/^\/(qwen|img)\s+/, '').trim();
+        const prompt = `ใช้คำสั่ง qwen-image (รุ่น Qwen-Image-2.1-Turbo บน Colab L4 • สัดส่วน 9:16 • resolution 1k • อัปโหลด Google Drive และส่งไฟล์ PNG กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) เจนภาพจากพรอมป์นี้: ${userPrompt}`;
+        await api.sendChatAction(chatId, 'typing').catch(() => undefined);
+        const ack = await api
+          .sendMessage(
+            chatId,
+            `⏳ กำลังส่งคำสั่ง <b>Qwen-Image-2.1 Turbo (Colab L4)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
+            { parse_mode: 'HTML' },
+          )
+          .catch(() => null);
+        console.log(
+          JSON.stringify({
+            type: 'message',
+            botId,
+            botUsername,
+            chatId,
+            userId,
+            username,
+            messageId: msg.message_id,
+            statusMessageId: ack?.message_id ?? null,
+            text: prompt,
+            selectedModel: loadModelState(),
+            attachmentPath: null,
+            attachmentError: null,
+          }),
+        );
+        return;
       }
 
       if (rawText.startsWith('/h3 ')) {
