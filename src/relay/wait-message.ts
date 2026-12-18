@@ -575,6 +575,8 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
+        '/portfolio': 'portfolio',
+        '/port': 'portfolio',
         '/upscale': 'upscale',
         '/model': 'model',
         '/quota': 'quota',

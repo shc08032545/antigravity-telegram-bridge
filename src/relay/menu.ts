@@ -15,6 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
+  { command: 'portfolio', description: '💼 พอร์ตหลัก & วิเคราะห์หุ้น' },
   { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
   { command: 'gpu', description: '🖥️ เช็ก Colab GPU (0% โควตา)' },
   { command: 'upscale_inbox', description: '📦 อัปสเกลทั้งโฟลเดอร์ Inbox' },
@@ -64,17 +65,19 @@ export function buildMainMenu(): MenuScreen {
     .text('⚡ อัปสเกล 1080p', 'menu:upscale')
     .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
     .row()
+    .text('💼 พอร์ตหลัก (US)', 'menu:portfolio')
+    .text('📊 หุ้น & ข่าว', 'menu:market')
+    .row()
     .text('🎞 สารคดี v12.0', 'menu:hyperframes')
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
     .row()
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
     .row()
-    .text('📊 หุ้น & ข่าว', 'menu:market')
     .text('🔋 เช็กโควตา', 'menu:quota')
-    .row()
     .text('☁️ Drive & ไฟล์', 'menu:tools')
-    .text('⚙️ ตั้งค่า', 'menu:system');
+    .row()
+    .text('⚙️ ตั้งค่า & สถานะ', 'menu:system');
 
   return {
     text: [
@@ -247,15 +250,50 @@ export function buildSubMenu(section: string): MenuScreen | null {
     };
   }
 
+  if (section === 'portfolio') {
+    const kb = new InlineKeyboard()
+      .text('🔎 วิเคราะห์พอร์ตหลักวันนี้', 'act:portfolio:analyze')
+      .row()
+      .text('🎯 คาดการณ์ความน่าจะเป็น', 'act:portfolio:forecast')
+      .text('⚖️ แผน Rebalance', 'act:portfolio:rebalance')
+      .row()
+      .text('ANET', 'act:portfolio:stock:ANET')
+      .text('GOOGL', 'act:portfolio:stock:GOOGL')
+      .text('NVDA', 'act:portfolio:stock:NVDA')
+      .row()
+      .text('MU', 'act:portfolio:stock:MU')
+      .text('VRT', 'act:portfolio:stock:VRT')
+      .text('GEV', 'act:portfolio:stock:GEV')
+      .row()
+      .text('📸 อัปเดตพอร์ตหลัก', 'act:portfolio:update')
+      .text('🇺🇸 ข่าวหุ้นอเมริกา', 'act:news:us')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '💼 <b>พอร์ตหลัก (Dime! US • 6 สินทรัพย์)</b>',
+        '• ถือครอง: <code>ANET</code> (41.8%) • <code>GOOGL</code> (25.8%) • <code>NVDA</code> (20.6%) • <code>MU</code> (4.9%) • <code>VRT</code> (3.8%) • <code>GEV</code> (3.2%)',
+        '• ข้อมูลพอร์ตบันทึกไว้ที่ <code>/home/antigravity/portfolio/main_portfolio.json</code>',
+        '',
+        'แตะเลือกวิเคราะห์ทั้งพอร์ต รายตัว คาดการณ์ความน่าจะเป็น หรือส่งภาพแคป Dime! ใหม่เพื่ออัปเดตได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
   if (section === 'market') {
     const kb = new InlineKeyboard()
-      .text('🚀 NVDA', 'act:trading:NVDA')
-      .text('⚡ TSLA', 'act:trading:TSLA')
-      .text('🇹🇭 PTT.BK', 'act:trading:PTT.BK')
+      .text('💼 พอร์ตหลัก (6 หุ้น)', 'menu:portfolio')
+      .text('🎯 คาดการณ์ความน่าจะเป็น', 'act:portfolio:forecast')
       .row()
       .text('🇺🇸 หุ้นอเมริกา', 'act:news:us')
       .text('🇹🇭 ข่าวไทย', 'act:news:th')
       .text('🥇 ทองคำ', 'act:news:gold')
+      .row()
+      .text('🚀 NVDA', 'act:trading:NVDA')
+      .text('⚡ TSLA', 'act:trading:TSLA')
+      .text('🇹🇭 PTT.BK', 'act:trading:PTT.BK')
       .row()
       .text('📊 หุ้นอื่นเพิ่มเติม', 'menu:trading')
       .text('📂 รายงานที่รันไว้', 'act:trading:list')
@@ -265,7 +303,7 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return {
       text: [
         '📊 <b>หุ้น &amp; ข่าววันนี้</b>',
-        'เลือกหุ้น/ข่าว หรือพิมพ์ <code>/analyze ชื่อหุ้น</code> ได้เลยครับ:',
+        'เลือกดูพอร์ตหลัก ข่าวตลาด หรือพิมพ์ <code>/analyze ชื่อหุ้น</code> ได้เลยครับ:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -451,6 +489,11 @@ export function buildModelMenu(state: ModelSelectionState = loadModelState()): M
 }
 
 export function resolveActionPrompt(callbackData: string): string | null {
+  if (callbackData.startsWith('act:portfolio:stock:')) {
+    const ticker = callbackData.slice('act:portfolio:stock:'.length);
+    return `อ่านข้อมูลพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json แล้ววิเคราะห์เจาะลึกหุ้น ${ticker} (ราคา/ข่าวล่าสุดวันนี้, งบ/ปัจจัยพื้นฐาน, แนวรับ-แนวต้าน, ผลกระทบต่อสัดส่วนในพอร์ตหลัก และกรอบการจัดการความเสี่ยงแบบกระชับเป็นภาษาไทย)`;
+  }
+
   if (callbackData.startsWith('act:trading:')) {
     const target = callbackData.slice('act:trading:'.length);
     if (target === 'list') {
@@ -460,6 +503,14 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:portfolio:analyze':
+      'อ่านพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json แล้วดึงราคา/ข่าวตลาดสหรัฐฯ ล่าสุดวันนี้ วิเคราะห์สุขภาพพอร์ตหลักทั้ง 6 ตัว (ANET, GOOGL, NVDA, MU, VRT, GEV) ความเสี่ยงกระจุกตัว และแนวทางรับมือคืนนี้แบบกระชับเป็นภาษาไทย',
+    'act:portfolio:forecast':
+      'อ่านพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json พร้อมดึงฟิวเจอร์สสหรัฐฯ ข่าวมหภาค/ธนาคารกลาง และปัจจัยตลาดล่าสุดวันนี้ เพื่อคาดการณ์ความน่าจะเป็นของตลาดหุ้นสหรัฐฯ (ฉากทัศน์หลัก/บวก/ลบ พร้อม % ความน่าจะเป็น) และผลกระทบตรงต่อหุ้นทั้ง 6 ตัวในพอร์ตหลัก',
+    'act:portfolio:rebalance':
+      'อ่านพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json พร้อมดึงราคาตลาดล่าสุด แล้วคำนวณแผน Rebalance พอร์ตหลักอย่างละเอียดเป็นตัวเลข USD และสัดส่วน % (ลดความเสี่ยงกระจุกตัวของ ANET และสร้างกันชนนอกธีม AI) แบบอ่านง่ายเป็นภาษาไทย',
+    'act:portfolio:update':
+      'แสดงสรุปพอร์ตหลักปัจจุบันจาก /home/antigravity/portfolio/main_portfolio.json สั้นๆ แล้วแจ้งผู้ใช้ว่าส่งภาพแคปหน้าจอพอร์ต Dime! ล่าสุดเข้ามาในแชทนี้ได้เลยเพื่ออัปเดตพอร์ตหลักทันที',
     'act:history_studio:ideas':
       'ใช้ระบบ /home/antigravity/shc08032545/history-ai-production-studio (อ่านกฎจาก .agents/rules/pre_flight_check.md และ .agents/skills/history-script-generator/SKILL.md) ค้นหาและเสนอ 5 ไอเดียสารคดีประวัติศาสตร์ 9:16 (20 ฉากตามจังหวะคำพูด) ที่ข้อมูลหลักฐานตรวจสอบได้จริง ภาพสวยสมจริงระดับภาพยนตร์ และมีคำถามชวนถก (Dilemma CTA) เพื่อให้ผู้ใช้เลือกทำ Pre-Flight Plan Check ต่อ',
     'act:history_studio:new':
