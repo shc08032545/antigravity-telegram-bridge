@@ -15,9 +15,10 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
-  { command: 'portfolio', description: '💼 พอร์ตหลัก & วิเคราะห์หุ้น' },
+  { command: 'h3', description: '🎥 MiniMax-H3 เจนคลิป+เสียง (Colab)' },
   { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
   { command: 'gpu', description: '🖥️ เช็ก Colab GPU (0% โควตา)' },
+  { command: 'portfolio', description: '💼 พอร์ตหลัก & วิเคราะห์หุ้น' },
   { command: 'upscale_inbox', description: '📦 อัปสเกลทั้งโฟลเดอร์ Inbox' },
   { command: 'hyperframes', description: '🎞 สารคดี v12.0' },
   { command: 'history', description: '🏛️ History AI 20 ฉาก' },
@@ -62,21 +63,22 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
+    .text('🎥 MiniMax-H3 (Colab)', 'menu:minimax_h3')
     .text('⚡ อัปสเกล 1080p', 'menu:upscale')
+    .row()
     .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
-    .row()
     .text('💼 พอร์ตหลัก (US)', 'menu:portfolio')
+    .row()
     .text('📊 หุ้น & ข่าว', 'menu:market')
-    .row()
     .text('🎞 สารคดี v12.0', 'menu:hyperframes')
+    .row()
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
-    .row()
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
+    .row()
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
-    .row()
     .text('🔋 เช็กโควตา', 'menu:quota')
-    .text('☁️ Drive & ไฟล์', 'menu:tools')
     .row()
+    .text('☁️ Drive & ไฟล์', 'menu:tools')
     .text('⚙️ ตั้งค่า & สถานะ', 'menu:system');
 
   return {
@@ -91,6 +93,35 @@ export function buildMainMenu(): MenuScreen {
 export function buildSubMenu(section: string): MenuScreen | null {
   if (section === 'main') {
     return buildMainMenu();
+  }
+
+  if (section === 'minimax_h3') {
+    const kb = new InlineKeyboard()
+      .text('🎬 T2VA (ข้อความ → คลิป+เสียง)', 'act:h3:t2va')
+      .row()
+      .text('🖼️ FL2VA (รูปเฟรมแรก/ท้าย → คลิป)', 'act:h3:fl2va')
+      .row()
+      .text('🎭 Ref2VA (คุมหน้า/ฉาก/เสียง 9:16)', 'act:h3:ref2va')
+      .row()
+      .text('🧪 ทดสอบระบบบน Colab', 'act:h3:setup_test')
+      .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
+      .row()
+      .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:h3:stop_all')
+      .text('📖 คู่มือ & คำสั่ง', 'act:h3:guide')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🎥 <b>MiniMax-H3 / Hailuo 3.0 (Google Colab CLI)</b>',
+        '• สร้างวิดีโอ <b>24 FPS + เสียง Stereo 32 kHz</b> ในรอบเดียว (5–15 วิ • 9:16 / 16:9 / 1:1)',
+        '• รองรับครบ 3 โหมด: <code>t2va</code> • <code>fl2va</code> • <code>ref2va</code> (อ้างอิงสูงสุด 9 รูป / 3 วิดีโอ / 3 เสียง)',
+        '• รองรับ <code>int8_seq</code> (Colab L4 22GB/53GB RAM), <code>int8</code> / <code>bf16</code> (A100) + ปิด GPU อัตโนมัติทุกครั้ง',
+        '',
+        'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/h3 พรอมป์ที่ต้องการ...</code> ได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
   }
 
   if (section === 'upscale') {
@@ -503,6 +534,18 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:h3:t2va':
+      'พร้อมสร้างวิดีโอ+เสียง 32kHz ด้วย MiniMax-H3 (โหมด t2va ผ่าน minimax-h3 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการ พร้อมระบุสัดส่วน (ค่าเริ่มต้น 9:16), ความยาว (5–15 วิ ค่าเริ่มต้น 5 วิ) และ GPU (L4/A100)',
+    'act:h3:fl2va':
+      'พร้อมสร้างวิดีโอ+เสียงจากภาพเฟรมแรก/เฟรมสุดท้ายด้วย MiniMax-H3 (โหมด fl2va ผ่าน minimax-h3 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้ส่งรูปเฟรมแรก (และรูปเฟรมท้ายถ้ามี) พร้อมแคปชันบรรยายการเคลื่อนไหวและเสียงที่ต้องการ',
+    'act:h3:ref2va':
+      'พร้อมสร้างวิดีโอ+เสียงแบบ Omni-Reference ด้วย MiniMax-H3 (โหมด ref2va ผ่าน minimax-h3 บน Colab CLI รองรับสูงสุด 9 รูป / 3 วิดีโอ / 3 เสียง) — ถามผู้ใช้สั้นๆ ให้ส่งรูปตัวละคร/ฉากอ้างอิง หรือระบุชื่อตอนจาก thai-shortfilm-studio พร้อมพรอมป์ (<Picture 1>, <Picture 2>, ...)',
+    'act:h3:setup_test':
+      'รัน minimax-h3 --setup-test --gpu L4 เพื่อทดสอบความพร้อมของ MiniMax-H3 บน Google Colab GPU (ตรวจ VRAM/RAM/Disk + Diffusers + MiniMaxH3ModularPipeline แล้วปิด GPU อัตโนมัติ) พร้อมรายงานผลและยอด compute units คงเหลือเป็นภาษาไทย',
+    'act:h3:stop_all':
+      'รัน minimax-h3 --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
+    'act:h3:guide':
+      'อ่าน /home/antigravity/shc08032545/hyperframes-studio/minimax_h3_colab/README.md แล้วสรุปวิธีใช้งานคำสั่ง minimax-h3 ทั้ง 3 โหมด (t2va/fl2va/ref2va), การใช้ --keep-session และข้อแนะนำเลือก L4 vs A100 แบบกระชับอ่านง่ายเป็นภาษาไทย',
     'act:portfolio:analyze':
       'อ่านพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json แล้วดึงราคา/ข่าวตลาดสหรัฐฯ ล่าสุดวันนี้ วิเคราะห์สุขภาพพอร์ตหลักทั้ง 6 ตัว (ANET, GOOGL, NVDA, MU, VRT, GEV) ความเสี่ยงกระจุกตัว และแนวทางรับมือคืนนี้แบบกระชับเป็นภาษาไทย',
     'act:portfolio:forecast':

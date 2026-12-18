@@ -575,6 +575,9 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
+        '/h3': 'minimax_h3',
+        '/minimax': 'minimax_h3',
+        '/minimax_h3': 'minimax_h3',
         '/portfolio': 'portfolio',
         '/port': 'portfolio',
         '/upscale': 'upscale',
@@ -599,6 +602,38 @@ async function pollBot(
           })
           .catch(() => undefined);
         continue;
+      }
+
+      if (rawText.startsWith('/h3 ')) {
+        if (!tryClaim()) return;
+        await commitOffset();
+        const userPrompt = rawText.slice('/h3 '.length).trim();
+        const prompt = `ใช้คำสั่ง minimax-h3 (โหมด t2va บน Colab CLI • สัดส่วน 9:16 • quality fast • 5 วินาที • อัปโหลด Google Drive และส่ง MP4 กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) สร้างคลิปจากพรอมป์นี้: ${userPrompt}`;
+        await api.sendChatAction(chatId, 'typing').catch(() => undefined);
+        const ack = await api
+          .sendMessage(
+            chatId,
+            `⏳ กำลังส่งคำสั่ง <b>MiniMax-H3 (Colab GPU)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
+            { parse_mode: 'HTML' },
+          )
+          .catch(() => null);
+        console.log(
+          JSON.stringify({
+            type: 'message',
+            botId,
+            botUsername,
+            chatId,
+            userId,
+            username,
+            messageId: msg.message_id,
+            statusMessageId: ack?.message_id ?? null,
+            text: prompt,
+            selectedModel: loadModelState(),
+            attachmentPath: null,
+            attachmentError: null,
+          }),
+        );
+        return;
       }
 
       if (rawText === '/analyze') {
