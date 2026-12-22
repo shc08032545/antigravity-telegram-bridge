@@ -575,8 +575,10 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
-        '/qwen': 'qwen_image',
-        '/img': 'qwen_image',
+        '/krea': 'krea2_image',
+        '/krea2': 'krea2_image',
+        '/qwen': 'krea2_image',
+        '/img': 'krea2_image',
         '/h3': 'minimax_h3',
         '/minimax': 'minimax_h3',
         '/minimax_h3': 'minimax_h3',
@@ -606,16 +608,16 @@ async function pollBot(
         continue;
       }
 
-      if (rawText.startsWith('/qwen ') || rawText.startsWith('/img ')) {
+      if (rawText.startsWith('/krea ') || rawText.startsWith('/krea2 ') || rawText.startsWith('/img ') || rawText.startsWith('/qwen ')) {
         if (!tryClaim()) return;
         await commitOffset();
-        const userPrompt = rawText.replace(/^\/(qwen|img)\s+/, '').trim();
-        const prompt = `ใช้คำสั่ง qwen-image (รุ่น Qwen-Image-2.1-Turbo บน Colab L4 • สัดส่วน 9:16 • resolution 1k • อัปโหลด Google Drive และส่งไฟล์ PNG กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) เจนภาพจากพรอมป์นี้: ${userPrompt}`;
+        const userPrompt = rawText.replace(/^\/(krea2?|img|qwen)\s+/, '').trim();
+        const prompt = `ใช้คำสั่ง krea2-image (รุ่น Krea 2 Turbo FP8 + gokaygokay/Krea-2-Realism-LoRA บน Colab GPU • สัดส่วน 9:16 • ส่งไฟล์ PNG กลับเข้าแชท Telegram + อัปโหลด Drive แล้วปิด Colab GPU อัตโนมัติ) เจนภาพสมจริงระดับภาพถ่ายฟิล์มจากพรอมป์นี้: ${userPrompt}`;
         await api.sendChatAction(chatId, 'typing').catch(() => undefined);
         const ack = await api
           .sendMessage(
             chatId,
-            `⏳ กำลังส่งคำสั่ง <b>Qwen-Image-2.1 Turbo (Colab L4)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
+            `⏳ กำลังส่งคำสั่ง <b>Krea 2 (FP8) + Realism LoRA (Colab GPU)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
             { parse_mode: 'HTML' },
           )
           .catch(() => null);
@@ -642,12 +644,12 @@ async function pollBot(
         if (!tryClaim()) return;
         await commitOffset();
         const userPrompt = rawText.slice('/h3 '.length).trim();
-        const prompt = `ใช้คำสั่ง minimax-h3 (โหมด t2va บน Colab CLI • สัดส่วน 9:16 • quality fast • 5 วินาที • อัปโหลด Google Drive และส่ง MP4 กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) สร้างคลิปจากพรอมป์นี้: ${userPrompt}`;
+        const prompt = `ใช้คำสั่ง minimax-h3 (รุ่น MiniMax-H3-NF4 • โหมด t2va บน Colab CLI • สัดส่วน 9:16 • 5 วินาที 24fps + เสียง Stereo 32 kHz • อัปโหลด Google Drive และส่ง MP4 กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) สร้างคลิป+เสียงจากพรอมป์นี้: ${userPrompt}`;
         await api.sendChatAction(chatId, 'typing').catch(() => undefined);
         const ack = await api
           .sendMessage(
             chatId,
-            `⏳ กำลังส่งคำสั่ง <b>MiniMax-H3 (Colab GPU)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
+            `⏳ กำลังส่งคำสั่ง <b>MiniMax-H3-NF4 + เสียง 32 kHz (Colab GPU)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
             { parse_mode: 'HTML' },
           )
           .catch(() => null);

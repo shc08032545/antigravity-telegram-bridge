@@ -15,8 +15,8 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
-  { command: 'qwen', description: '🎨 Qwen-Image-2.1 เจน/แก้รูป (Colab)' },
-  { command: 'h3', description: '🎥 MiniMax-H3 เจนคลิป+เสียง (Colab)' },
+  { command: 'krea', description: '🎨 Krea 2 (FP8) + Realism LoRA เจนรูปสมจริง' },
+  { command: 'h3', description: '🎥 MiniMax-H3-NF4 เจนคลิป+เสียง 32kHz' },
   { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
   { command: 'gpu', description: '🖥️ เช็ก Colab GPU (0% โควตา)' },
   { command: 'portfolio', description: '💼 พอร์ตหลัก & วิเคราะห์หุ้น' },
@@ -64,8 +64,8 @@ export async function syncTelegramMenuCommands(
 
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
-    .text('🎨 Qwen-Image-2.1', 'menu:qwen_image')
-    .text('🎥 MiniMax-H3', 'menu:minimax_h3')
+    .text('🎨 Krea 2 Realism', 'menu:krea2_image')
+    .text('🎥 MiniMax-H3 NF4', 'menu:minimax_h3')
     .row()
     .text('⚡ อัปสเกล 1080p', 'menu:upscale')
     .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
@@ -98,27 +98,27 @@ export function buildSubMenu(section: string): MenuScreen | null {
     return buildMainMenu();
   }
 
-  if (section === 'qwen_image') {
+  if (section === 'krea2_image' || section === 'qwen_image') {
     const kb = new InlineKeyboard()
-      .text('⚡ เจนรูปไว Turbo (8-Step)', 'act:qwen:turbo')
-      .text('💎 เจนรูป Base 2K (40-Step)', 'act:qwen:base')
+      .text('⚡ Krea 2 Turbo + Realism (10-Step)', 'act:krea2:turbo')
       .row()
-      .text('🪄 แก้รูป / อ้างอิงสูงสุด 10 รูป', 'act:qwen:edit')
+      .text('💎 Krea 2 RAW + Realism (30-Step)', 'act:krea2:raw')
       .row()
-      .text('✂️ เจน PNG พื้นหลังโปร่งใส (RGBA)', 'act:qwen:rgba')
+      .text('📐 เจนแบบ 16:9 แนวนอน', 'act:krea2:landscape')
+      .text('📱 เจนแบบ 9:16 แนวตั้ง', 'act:krea2:portrait')
       .row()
       .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
-      .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:qwen:stop_all')
+      .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:krea2:stop_all')
       .row()
       .text('⬅️ กลับเมนูหลัก', 'menu:main');
 
     return {
       text: [
-        '🎨 <b>Qwen-Image-2.1 &amp; Turbo (Colab L4 • Unfiltered)</b>',
-        '• เจนรูปคมชัด + ตัวหนังสือเป๊ะ + แก้รูปด้วยภาพอ้างอิงสูงสุด <b>10 รูป</b> + <b>PNG พื้นหลังโปร่งใสแท้ (RGBA)</b>',
-        '• รันบน <b>Colab L4 (22 GB VRAM • 2.73 CU/hr)</b> ติดทันที ไม่มี Cloud Safety Filter ปิด GPU อัตโนมัติทุกครั้ง',
+        '🎨 <b>Krea 2 (FP8) + Realism LoRA (Google Colab • Unfiltered)</b>',
+        '• เจนภาพสมจริงระดับภาพถ่ายฟิล์ม 35mm ไร้เงามัน AI (<code>Comfy-Org/Krea-2 FP8</code> + <code>gokaygokay/Krea-2-Realism-LoRA</code>)',
+        '• รันลื่นทั้ง <b>Colab L4 (22 GB)</b> และ <b>T4 High-RAM (15 GB)</b> โหลดฟรีไม่ใช้ Token ปิด GPU อัตโนมัติทุกครั้ง',
         '',
-        'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/qwen พรอมป์ที่ต้องการ...</code> ได้เลยครับ:',
+        'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/krea พรอมป์ที่ต้องการ...</code> (หรือ <code>/img ...</code>) ได้เลยครับ:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -126,13 +126,13 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
   if (section === 'minimax_h3') {
     const kb = new InlineKeyboard()
-      .text('🎬 T2VA (ข้อความ → คลิป+เสียง)', 'act:h3:t2va')
+      .text('🎬 T2VA (ข้อความ → คลิป+เสียง 32kHz)', 'act:h3:t2va')
       .row()
-      .text('🖼️ FL2VA (รูปเฟรมแรก/ท้าย → คลิป)', 'act:h3:fl2va')
+      .text('🖼️ FL2VA (รูปเฟรมแรก/ท้าย → คลิป+เสียง)', 'act:h3:fl2va')
       .row()
-      .text('🎭 Ref2VA (คุมหน้า/ฉาก/เสียง 9:16)', 'act:h3:ref2va')
+      .text('🎭 Ref2VA (คุมหน้า/ฉาก สูงสุด 9 รูป)', 'act:h3:ref2va')
       .row()
-      .text('🧪 ทดสอบระบบบน Colab', 'act:h3:setup_test')
+      .text('🧪 ทดสอบ H3-NF4 บน Colab', 'act:h3:setup_test')
       .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
       .row()
       .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:h3:stop_all')
@@ -142,10 +142,10 @@ export function buildSubMenu(section: string): MenuScreen | null {
 
     return {
       text: [
-        '🎥 <b>MiniMax-H3 / Hailuo 3.0 (Google Colab CLI)</b>',
-        '• สร้างวิดีโอ <b>24 FPS + เสียง Stereo 32 kHz</b> ในรอบเดียว (5–15 วิ • 9:16 / 16:9 / 1:1)',
-        '• รองรับครบ 3 โหมด: <code>t2va</code> • <code>fl2va</code> • <code>ref2va</code> (อ้างอิงสูงสุด 9 รูป / 3 วิดีโอ / 3 เสียง)',
-        '• รองรับ <code>int8_seq</code> (Colab L4 22GB/53GB RAM), <code>int8</code> / <code>bf16</code> (A100) + ปิด GPU อัตโนมัติทุกครั้ง',
+        '🎥 <b>MiniMax-H3-NF4 / Hailuo 3.0 (Google Colab CLI)</b>',
+        '• สร้างวิดีโอ <b>24 FPS + เสียง Stereo 32 kHz ซิงก์ในตัว</b> (5–15 วิ • 9:16 / 16:9 / 1:1)',
+        '• ใช้ <code>DiffSynth-Studio/MiniMax-H3-NF4</code> (4-bit NF4 • โหลดเบา ~28 GB • กิน VRAM 8–18 GB รัน <b>L4 / T4 High-RAM</b> ได้!)',
+        '• รองรับครบ 3 โหมด: <code>t2va</code> • <code>fl2va</code> • <code>ref2va</code> (ล็อกตัวละครจากภาพ Krea 2 ได้สูงสุด 9 รูป) + ปิด GPU อัตโนมัติ',
         '',
         'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/h3 พรอมป์ที่ต้องการ...</code> ได้เลยครับ:',
       ].join('\n'),
@@ -563,28 +563,32 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:krea2:turbo':
+      'พร้อมเจนภาพสมจริงระดับภาพถ่ายฟิล์ม 35mm ด้วย Krea 2 Turbo (FP8) + Krea-2-Realism-LoRA (10-Step ผ่านคำสั่ง krea2-image บน Colab L4/T4 • Unfiltered • ส่ง PNG เข้าแชท + อัปโหลด Drive + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (ค่าเริ่มต้น 9:16)',
+    'act:krea2:raw':
+      'พร้อมเจนภาพสมจริงขั้นสุดด้วย Krea 2 RAW (FP8) + Krea-2-Realism-LoRA (30-Step ผ่านคำสั่ง krea2-image --variant raw บน Colab L4/T4) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (9:16 / 16:9 / 1:1 / 3:4)',
+    'act:krea2:landscape':
+      'พร้อมเจนภาพแนวนอน 16:9 (1344×768) ด้วย Krea 2 (FP8) + Realism LoRA (krea2-image --aspect 16:9) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการได้เลย',
+    'act:krea2:portrait':
+      'พร้อมเจนภาพแนวตั้ง 9:16 (768×1344) ด้วย Krea 2 (FP8) + Realism LoRA (krea2-image --aspect 9:16) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการได้เลย',
+    'act:krea2:stop_all':
+      'รัน krea2-image --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
     'act:qwen:turbo':
-      'พร้อมเจนภาพด้วย Qwen-Image-2.1-Turbo (8-Step บน Colab L4 ผ่านคำสั่ง qwen-image • Unfiltered • ส่ง PNG เข้าแชท + อัปโหลด Drive + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (ค่าเริ่มต้น 9:16 1K หรือระบุ 2K ได้)',
-    'act:qwen:base':
-      'พร้อมเจนภาพความละเอียดสูงด้วย Qwen-Image-2.1 Base (40-Step 2K บน Colab L4 ผ่านคำสั่ง qwen-image --variant base --resolution 2k) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (9:16 / 16:9 / 1:1 / 3:4)',
-    'act:qwen:edit':
-      'พร้อมแก้รูปหรือรวมตัวละคร/ฉากด้วย Qwen-Image-2.1 Multi-Reference (รองรับภาพอ้างอิงสูงสุด 10 รูปผ่าน qwen-image --image ...) — ถามผู้ใช้สั้นๆ ให้ส่งรูปต้นฉบับพร้อมแคปชันคำสั่งแก้ไขได้เลย',
-    'act:qwen:rgba':
-      'พร้อมเจนภาพพื้นหลังโปร่งใสแท้ (Native RGBA PNG) ด้วย Qwen-Image-2.1 (--rgba บน Colab L4 ผ่านคำสั่ง qwen-image --rgba) — ถามผู้ใช้สั้นๆ ให้พิมพ์สิ่งที่ต้องการให้เจนเป็นภาพไดคัตโปร่งใสได้เลย',
+      'พร้อมเจนภาพสมจริงระดับภาพถ่ายฟิล์มด้วย Krea 2 (FP8) + Realism LoRA (แทน Qwen ผ่านคำสั่ง krea2-image) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (ค่าเริ่มต้น 9:16)',
     'act:qwen:stop_all':
-      'รัน qwen-image --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
+      'รัน krea2-image --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
     'act:h3:t2va':
-      'พร้อมสร้างวิดีโอ+เสียง 32kHz ด้วย MiniMax-H3 (โหมด t2va ผ่าน minimax-h3 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการ พร้อมระบุสัดส่วน (ค่าเริ่มต้น 9:16), ความยาว (5–15 วิ ค่าเริ่มต้น 5 วิ) และ GPU (L4/A100)',
+      'พร้อมสร้างวิดีโอ 24fps + เสียง Stereo 32 kHz ด้วย MiniMax-H3-NF4 (โหมด t2va ผ่าน minimax-h3 --quant nf4 บน Colab L4/T4 High-RAM) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ที่ต้องการ พร้อมระบุสัดส่วน (ค่าเริ่มต้น 9:16) และความยาว (5–15 วิ ค่าเริ่มต้น 5 วิ)',
     'act:h3:fl2va':
-      'พร้อมสร้างวิดีโอ+เสียงจากภาพเฟรมแรก/เฟรมสุดท้ายด้วย MiniMax-H3 (โหมด fl2va ผ่าน minimax-h3 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้ส่งรูปเฟรมแรก (และรูปเฟรมท้ายถ้ามี) พร้อมแคปชันบรรยายการเคลื่อนไหวและเสียงที่ต้องการ',
+      'พร้อมสร้างวิดีโอ+เสียง 32 kHz จากภาพเฟรมแรก/เฟรมสุดท้ายด้วย MiniMax-H3-NF4 (โหมด fl2va ผ่าน minimax-h3 --quant nf4 บน Colab CLI) — ถามผู้ใช้สั้นๆ ให้ส่งรูปเฟรมแรก (และรูปเฟรมท้ายถ้ามี) พร้อมแคปชันบรรยายการเคลื่อนไหวและเสียงที่ต้องการ',
     'act:h3:ref2va':
-      'พร้อมสร้างวิดีโอ+เสียงแบบ Omni-Reference ด้วย MiniMax-H3 (โหมด ref2va ผ่าน minimax-h3 บน Colab CLI รองรับสูงสุด 9 รูป / 3 วิดีโอ / 3 เสียง) — ถามผู้ใช้สั้นๆ ให้ส่งรูปตัวละคร/ฉากอ้างอิง หรือระบุชื่อตอนจาก thai-shortfilm-studio พร้อมพรอมป์ (<Picture 1>, <Picture 2>, ...)',
+      'พร้อมสร้างวิดีโอ+เสียง 32 kHz แบบ Omni-Reference ด้วย MiniMax-H3-NF4 (โหมด ref2va ผ่าน minimax-h3 --quant nf4 บน Colab CLI ล็อกตัวละคร/ฉากจากภาพ Krea 2 ได้สูงสุด 9 รูป) — ถามผู้ใช้สั้นๆ ให้ส่งรูปตัวละคร/ฉากอ้างอิงพร้อมพรอมป์ได้เลย',
     'act:h3:setup_test':
-      'รัน minimax-h3 --setup-test --gpu L4 เพื่อทดสอบความพร้อมของ MiniMax-H3 บน Google Colab GPU (ตรวจ VRAM/RAM/Disk + Diffusers + MiniMaxH3ModularPipeline แล้วปิด GPU อัตโนมัติ) พร้อมรายงานผลและยอด compute units คงเหลือเป็นภาษาไทย',
+      'รัน minimax-h3 --setup-test --quant nf4 --gpu L4 เพื่อทดสอบความพร้อมของ MiniMax-H3-NF4 บน Google Colab GPU (ตรวจ VRAM/RAM/Disk + DiffSynth-Studio + bitsandbytes แล้วปิด GPU อัตโนมัติ) พร้อมรายงานผลและยอด compute units คงเหลือเป็นภาษาไทย',
     'act:h3:stop_all':
       'รัน minimax-h3 --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
     'act:h3:guide':
-      'อ่าน /home/antigravity/shc08032545/hyperframes-studio/minimax_h3_colab/README.md แล้วสรุปวิธีใช้งานคำสั่ง minimax-h3 ทั้ง 3 โหมด (t2va/fl2va/ref2va), การใช้ --keep-session และข้อแนะนำเลือก L4 vs A100 แบบกระชับอ่านง่ายเป็นภาษาไทย',
+      'อ่าน /home/antigravity/shc08032545/hyperframes-studio/minimax_h3_colab/README.md และ /home/antigravity/shc08032545/hyperframes-studio/krea2_colab/README.md แล้วสรุปวิธีใช้งาน Krea 2 (FP8) + Realism LoRA และ MiniMax-H3-NF4 (32kHz Audio) แบบกระชับอ่านง่ายเป็นภาษาไทย',
     'act:portfolio:analyze':
       'อ่านพอร์ตหลักจาก /home/antigravity/portfolio/main_portfolio.json แล้วดึงราคา/ข่าวตลาดสหรัฐฯ ล่าสุดวันนี้ วิเคราะห์สุขภาพพอร์ตหลักทั้ง 6 ตัว (ANET, GOOGL, NVDA, MU, VRT, GEV) ความเสี่ยงกระจุกตัว และแนวทางรับมือคืนนี้แบบกระชับเป็นภาษาไทย',
     'act:portfolio:forecast':
