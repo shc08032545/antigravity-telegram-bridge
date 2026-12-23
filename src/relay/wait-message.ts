@@ -575,6 +575,8 @@ async function pollBot(
       const menuShortcutMap: Record<string, string> = {
         '/menu': 'main',
         '/start': 'main',
+        '/ltx': 'ltx25_video',
+        '/ltx25': 'ltx25_video',
         '/krea': 'krea2_image',
         '/krea2': 'krea2_image',
         '/qwen': 'krea2_image',
@@ -606,6 +608,38 @@ async function pollBot(
           })
           .catch(() => undefined);
         continue;
+      }
+
+      if (rawText.startsWith('/ltx ') || rawText.startsWith('/ltx25 ')) {
+        if (!tryClaim()) return;
+        await commitOffset();
+        const userPrompt = rawText.replace(/^\/ltx(25)?\s+/, '').trim();
+        const prompt = `ใช้คำสั่ง ltx25-video (รุ่น LTX-2.5 22B Distilled Audio+Video บน Colab GPU • บังคับออก Full HD 1080p เท่านั้น: 1080×1920 @ 24fps + เสียง AAC 48kHz ซิงก์ในตัว • ส่ง MP4 กลับเข้าแชท Telegram แล้วปิด Colab GPU อัตโนมัติ) สร้างคลิป+เสียง 1080p จากพรอมป์นี้: ${userPrompt}`;
+        await api.sendChatAction(chatId, 'typing').catch(() => undefined);
+        const ack = await api
+          .sendMessage(
+            chatId,
+            `⏳ กำลังส่งคำสั่ง <b>LTX-2.5 (22B Audio+Video • 1080p เท่านั้น)</b>:\n<code>${escapeHtml(userPrompt)}</code>`,
+            { parse_mode: 'HTML' },
+          )
+          .catch(() => null);
+        console.log(
+          JSON.stringify({
+            type: 'message',
+            botId,
+            botUsername,
+            chatId,
+            userId,
+            username,
+            messageId: msg.message_id,
+            statusMessageId: ack?.message_id ?? null,
+            text: prompt,
+            selectedModel: loadModelState(),
+            attachmentPath: null,
+            attachmentError: null,
+          }),
+        );
+        return;
       }
 
       if (rawText.startsWith('/krea ') || rawText.startsWith('/krea2 ') || rawText.startsWith('/img ') || rawText.startsWith('/qwen ')) {

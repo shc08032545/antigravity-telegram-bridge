@@ -15,6 +15,7 @@ export interface MenuScreen {
  */
 export const BOT_COMMANDS = [
   { command: 'menu', description: '🏠 เมนูหลัก' },
+  { command: 'ltx', description: '🎬 LTX-2.5 (22B) เจนคลิป+เสียง 1080p เท่านั้น' },
   { command: 'krea', description: '🎨 Krea 2 (FP8) + Realism LoRA เจนรูปสมจริง' },
   { command: 'h3', description: '🎥 MiniMax-H3-NF4 เจนคลิป+เสียง 32kHz' },
   { command: 'upscale', description: '⚡ อัปสเกล 1080p (Colab GPU)' },
@@ -65,23 +66,24 @@ export async function syncTelegramMenuCommands(
 export function buildMainMenu(): MenuScreen {
   const kb = new InlineKeyboard()
     .text('🎨 Krea 2 Realism', 'menu:krea2_image')
+    .text('🎬 LTX-2.5 1080p', 'menu:ltx25_video')
+    .row()
     .text('🎥 MiniMax-H3 NF4', 'menu:minimax_h3')
-    .row()
     .text('⚡ อัปสเกล 1080p', 'menu:upscale')
+    .row()
     .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
-    .row()
     .text('💼 พอร์ตหลัก (US)', 'menu:portfolio')
-    .text('📊 หุ้น & ข่าว', 'menu:market')
     .row()
-    .text('🎞 สารคดี v12.0', 'menu:hyperframes')
+    .text('📊 หุ้น & ข่าว', 'menu:market')
     .text('🏛️ History AI 20 ฉาก', 'menu:history_studio')
     .row()
+    .text('🎞 สารคดี v12.0', 'menu:hyperframes')
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
+    .row()
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
-    .row()
     .text('🔋 เช็กโควตา', 'menu:quota')
-    .text('☁️ Drive & ไฟล์', 'menu:tools')
     .row()
+    .text('☁️ Drive & ไฟล์', 'menu:tools')
     .text('⚙️ ตั้งค่า & สถานะ', 'menu:system');
 
   return {
@@ -119,6 +121,38 @@ export function buildSubMenu(section: string): MenuScreen | null {
         '• รันลื่นทั้ง <b>Colab L4 (22 GB)</b> และ <b>T4 High-RAM (15 GB)</b> โหลดฟรีไม่ใช้ Token ปิด GPU อัตโนมัติทุกครั้ง',
         '',
         'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/krea พรอมป์ที่ต้องการ...</code> (หรือ <code>/img ...</code>) ได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
+  if (section === 'ltx25_video') {
+    const kb = new InlineKeyboard()
+      .text('🖼️ I2V 1080p (รูป → คลิป+เสียง)', 'act:ltx25:i2v')
+      .row()
+      .text('🎬 T2V 1080p (ข้อความ → คลิป+เสียง)', 'act:ltx25:t2v')
+      .row()
+      .text('🎞️ Batch หลายฉาก 1080p (1 เซสชัน)', 'act:ltx25:batch')
+      .row()
+      .text('📱 9:16 (1080×1920)', 'act:ltx25:portrait')
+      .text('📐 16:9 (1920×1080)', 'act:ltx25:landscape')
+      .row()
+      .text('🧪 ทดสอบระบบ LTX-2.5', 'act:ltx25:setup_test')
+      .text('🖥️ เช็ก Colab GPU', 'upscale:gpu')
+      .row()
+      .text('🛑 ปิด Colab GPU ทั้งหมด', 'act:ltx25:stop_all')
+      .text('📖 คู่มือ & คำสั่ง', 'act:ltx25:guide')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🎬 <b>LTX-2.5 (22B Audio+Video • บังคับ Full HD 1080p เท่านั้น)</b>',
+        '• โมเดลหลัก: <code>LTX-2.5-22B-Distilled UD-Q4_K_XL</code> + Gemma-4-12B + 2× Latent Spatial Upscaler + เสียง AAC 48kHz ซิงก์ในตัว',
+        '• <b>กฎเหล็ก 1080p เท่านั้น:</b> ตรวจ <code>ffprobe</code> + Luma/NaN Guard ทุกคลิป (<code>1080×1920</code> แนวตั้ง / <code>1920×1080</code> แนวนอน)',
+        '• บน <b>L4/A100</b> เรนเดอร์ Native 1080p ตรงๆ • บน <b>T4-highmem</b> fallback เรนเดอร์ 704×1280 + Real-ESRGAN GPU → 1080p ในเซสชันเดียว + ปิด GPU อัตโนมัติ',
+        '',
+        'แตะเลือกโหมดด้านล่าง หรือพิมพ์ด่วน <code>/ltx พรอมป์ที่ต้องการ...</code> ได้เลยครับ:',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -563,6 +597,22 @@ export function resolveActionPrompt(callbackData: string): string | null {
   }
 
   const map: Record<string, string> = {
+    'act:ltx25:i2v':
+      'พร้อมสร้างวิดีโอสมจริง 24fps + เสียงซิงก์ในตัวด้วย LTX-2.5 (22B Distilled ผ่านคำสั่ง ltx25-video บน Colab GPU • บังคับออก Full HD 1080p เท่านั้น: 1080×1920 หรือ 1920×1080 + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้ส่งรูปภาพต้นฉบับ (เช่น ภาพจาก Krea 2) พร้อมแคปชันบรรยายการเคลื่อนไหว มุมกล้อง และเสียงที่ต้องการ (ค่าเริ่มต้น 9:16 1080×1920 ยาว 5 วิ)',
+    'act:ltx25:t2v':
+      'พร้อมสร้างวิดีโอ+เสียงซิงก์ในตัวจากข้อความด้วย LTX-2.5 (22B Distilled ผ่านคำสั่ง ltx25-video บน Colab GPU • บังคับออก Full HD 1080p เท่านั้น + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์ภาพและเสียง พร้อมระบุสัดส่วน (9:16 1080×1920 หรือ 16:9 1920×1080) และความยาว (ค่าเริ่มต้น 5 วิ)',
+    'act:ltx25:batch':
+      'พร้อมรัน Batch LTX-2.5 หลายฉากต่อเนื่องใน 1 Colab Session แบบโหลดโมเดล 43 GB ครั้งเดียว (ผ่าน ltx25-video --manifest • บังคับออก Full HD 1080p เท่านั้นทุกฉาก + อัปโหลด Drive + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ว่าจะเรนเดอร์ตอน/โฟลเดอร์ไหน (เช่น EP.2 มองโกลบุกแบกแดด หรือตอนใหม่)',
+    'act:ltx25:portrait':
+      'พร้อมสร้างวิดีโอแนวตั้ง 9:16 Full HD 1080p (1080×1920 เท่านั้น) ด้วย LTX-2.5 (ltx25-video --aspect 9:16) — ถามผู้ใช้สั้นๆ ให้ส่งรูปพร้อมแคปชัน (I2V) หรือพิมพ์พรอมป์ (T2V) ได้เลย',
+    'act:ltx25:landscape':
+      'พร้อมสร้างวิดีโอแนวนอน 16:9 Full HD 1080p (1920×1080 เท่านั้น) ด้วย LTX-2.5 (ltx25-video --aspect 16:9) — ถามผู้ใช้สั้นๆ ให้ส่งรูปพร้อมแคปชัน (I2V) หรือพิมพ์พรอมป์ (T2V) ได้เลย',
+    'act:ltx25:setup_test':
+      'รัน ltx25-video --setup-test --gpu L4 เพื่อตรวจความพร้อมของ Google Colab GPU (VRAM/RAM/Disk และสถานะ Native 1080p) แล้วปิด GPU อัตโนมัติ พร้อมรายงานผลและยอด compute units คงเหลือเป็นภาษาไทย',
+    'act:ltx25:stop_all':
+      'รัน ltx25-video --stop-all เพื่อปิด Google Colab GPU session ที่ค้างอยู่ทั้งหมดทันที แล้วรายงานผลยืนยัน Active assignments: 0 และยอด compute units คงเหลือ',
+    'act:ltx25:guide':
+      'อ่าน /home/antigravity/shc08032545/hyperframes-studio/ltx25_colab/README.md แล้วสรุปวิธีใช้งาน LTX-2.5 (22B Audio+Video • บังคับ 1080p เท่านั้น) ทั้งโหมด I2V / T2V / Batch และคำสั่งด่วน /ltx แบบกระชับอ่านง่ายเป็นภาษาไทย',
     'act:krea2:turbo':
       'พร้อมเจนภาพสมจริงระดับภาพถ่ายฟิล์ม 35mm ด้วย Krea 2 Turbo (FP8) + Krea-2-Realism-LoRA (10-Step ผ่านคำสั่ง krea2-image บน Colab L4/T4 • Unfiltered • ส่ง PNG เข้าแชท + อัปโหลด Drive + ปิด GPU อัตโนมัติ) — ถามผู้ใช้สั้นๆ ให้พิมพ์พรอมป์และสัดส่วนที่ต้องการ (ค่าเริ่มต้น 9:16)',
     'act:krea2:raw':
