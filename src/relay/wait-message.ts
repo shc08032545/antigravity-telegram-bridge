@@ -592,6 +592,8 @@ async function pollBot(
         '/affiliate': 'affiliate',
         '/news': 'news',
         '/shortfilm': 'shortfilm',
+        '/cartoon': 'cartoon',
+        '/lungdaeng': 'cartoon',
         '/hyperframes': 'hyperframes',
         '/history': 'history_studio',
         '/projects': 'projects',
@@ -608,6 +610,39 @@ async function pollBot(
           })
           .catch(() => undefined);
         continue;
+      }
+
+      if (rawText.startsWith('/cartoon ') || rawText.startsWith('/lungdaeng ')) {
+        if (!tryClaim()) return;
+        await commitOffset();
+        const userTopic = rawText.replace(/^\/(cartoon|lungdaeng)\s+/, '').trim();
+        const prompt = `ใช้สกิล thai-cartoon-short (คลิปสารคดีการ์ตูน 9:16 ซีรีส์ "เรื่องลับไทย" ตัวละครลุงแดง • SVG → Chrome PNG → OpenCV → ffmpeg 1080×1920 30fps • อ่าน SKILL.md ที่ /home/antigravity/.gemini/skills/thai-cartoon-short/SKILL.md) ทำงานตามคำขอนี้ของผู้ใช้: ${userTopic}`;
+        await api.sendChatAction(chatId, 'typing').catch(() => undefined);
+        const ack = await api
+          .sendMessage(
+            chatId,
+            `⏳ กำลังส่งคำสั่ง <b>การ์ตูนลุงแดง (เรื่องลับไทย • thai-cartoon-short)</b>:\n<code>${escapeHtml(userTopic)}</code>`,
+            { parse_mode: 'HTML' },
+          )
+          .catch(() => null);
+        console.log(
+          JSON.stringify({
+            type: 'message',
+            source: 'slash_cartoon',
+            botId,
+            botUsername,
+            chatId,
+            userId,
+            username,
+            messageId: msg.message_id,
+            statusMessageId: ack?.message_id ?? null,
+            text: prompt,
+            selectedModel: loadModelState(),
+            attachmentPath: null,
+            attachmentError: null,
+          }),
+        );
+        return;
       }
 
       if (rawText.startsWith('/ltx ') || rawText.startsWith('/ltx25 ')) {

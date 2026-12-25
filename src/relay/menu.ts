@@ -25,6 +25,7 @@ export const BOT_COMMANDS = [
   { command: 'hyperframes', description: '🎞 สารคดี v12.0' },
   { command: 'history', description: '🏛️ History AI 20 ฉาก' },
   { command: 'shortfilm', description: '🎬 หนังสั้น AI' },
+  { command: 'cartoon', description: '🖍️ การ์ตูนลุงแดง (เรื่องลับไทย)' },
   { command: 'affiliate', description: '🛍 คลิป Affiliate' },
   { command: 'quota', description: '🔋 เช็กโควตา API' },
   { command: 'status', description: '⚙️ สถานะ & ตั้งค่า' },
@@ -80,10 +81,12 @@ export function buildMainMenu(): MenuScreen {
     .text('🎞 สารคดี v12.0', 'menu:hyperframes')
     .text('🎬 หนังสั้น AI', 'menu:shortfilm')
     .row()
+    .text('🖍️ การ์ตูนลุงแดง', 'menu:cartoon')
     .text('🛍 Affiliate 30 วิ', 'menu:affiliate')
-    .text('🔋 เช็กโควตา', 'menu:quota')
     .row()
+    .text('🔋 เช็กโควตา', 'menu:quota')
     .text('☁️ Drive & ไฟล์', 'menu:tools')
+    .row()
     .text('⚙️ ตั้งค่า & สถานะ', 'menu:system');
 
   return {
@@ -319,6 +322,31 @@ export function buildSubMenu(section: string): MenuScreen | null {
     };
   }
 
+  if (section === 'cartoon') {
+    const kb = new InlineKeyboard()
+      .text('💡 5 ไอเดียเรื่องลับไทย', 'act:cartoon:ideas')
+      .text('📝 เขียนบท + กล่องอัดเสียง', 'act:cartoon:new_script')
+      .row()
+      .text('🎬 เรนเดอร์จากไฟล์เสียง', 'act:cartoon:render')
+      .text('🖼️ ตรวจ Sheet & ท่าลุงแดง', 'act:cartoon:qa_poses')
+      .row()
+      .text('📂 ตัวอย่าง & สถานะสกิล', 'act:cartoon:status')
+      .text('📖 กติกา & วิธีทำตอนใหม่', 'act:cartoon:rules')
+      .row()
+      .text('⬅️ กลับเมนูหลัก', 'menu:main');
+
+    return {
+      text: [
+        '🖍️ <b>สารคดีการ์ตูน "เรื่องลับไทย" (ลุงแดง • 9:16 30fps)</b>',
+        '• สกิล: <code>thai-cartoon-short</code> (SVG → Chrome PNG → OpenCV → ffmpeg)',
+        '• ได้ <code>final.mp4</code> + <code>cover.jpg</code> + <code>qa/sheet.jpg</code> โทนสว่าง ป้าย "ภาพจำลอง" ไม่มีซับคาราโอเกะ',
+        '',
+        'แตะเลือกขั้นตอนด้านล่าง หรือพิมพ์ด่วน <code>/cartoon หัวข้อตอนใหม่...</code> ได้เลยครับ:',
+      ].join('\n'),
+      reply_markup: kb,
+    };
+  }
+
   if (section === 'affiliate') {
     const kb = new InlineKeyboard()
       .text('🎬 คลิป MP4 จริง (CHAR-HOST-01)', 'act:affiliate:hf_new')
@@ -517,8 +545,8 @@ export function buildSubMenu(section: string): MenuScreen | null {
       text: [
         '📁 <b>โปรเจกต์ใน Workspace</b>',
         '• <code>hyperframes-studio</code> (v12.0) • <code>history-ai-production-studio</code> (20 ฉาก)',
-        '• <code>thai-shortfilm-studio</code> • <code>motion-infographic-affiliate</code>',
-        '• <code>TradingAgents</code> • <code>antigravity-telegram-bridge</code>',
+        '• <code>thai-shortfilm-studio</code> • <code>thai-cartoon-short</code> (ลุงแดง)',
+        '• <code>motion-infographic-affiliate</code> • <code>TradingAgents</code> • <code>antigravity-telegram-bridge</code>',
       ].join('\n'),
       reply_markup: kb,
     };
@@ -679,6 +707,18 @@ export function resolveActionPrompt(callbackData: string): string | null {
       'แสดงรายการโฟลเดอร์และไฟล์ทั้งหมดใน Google Drive โฟลเดอร์ thai-shortfilm-studio (ID: 1TZlFs9Xm-WFaql5vkyqUbdoEeTx5RwJj) พร้อมลิงก์เปิดดู',
     'act:shortfilm:status':
       'ตรวจสอบไฟล์และสถานะ git ในโปรเจกต์ /home/antigravity/shc08032545/thai-shortfilm-studio',
+    'act:cartoon:ideas':
+      'ใช้สกิล thai-cartoon-short (อ่าน /home/antigravity/.gemini/skills/thai-cartoon-short/SKILL.md) ค้นหาและเสนอ 5 ไอเดียตอนใหม่ของซีรีส์สารคดีการ์ตูน 9:16 "เรื่องลับไทย" (ตัวละครลุงแดง) ตามกติกาเนื้อหาเป๊ะ (ไม่ใส่ชื่อคนยังมีชีวิต/บริษัท/พรรค/มูลนิธิ, ไม่วาดหรือแต่งคำพูดพระมหากษัตริย์, ใช้คำกันพลาด "ตามบันทึก/อ้างว่า/มีคำอธิบายว่า", โครงเรื่อง ต้นเหตุ → เรื่องราว/จุดหักมุม → คำถามเปิดเป็นกลาง ไม่มีช่วงเสนอทางแก้) พร้อม Hook A/B และคำปิด A/B ให้ผู้ใช้เลือกทำต่อ',
+    'act:cartoon:new_script':
+      'พร้อมเขียนบทตอนใหม่สำหรับสกิล thai-cartoon-short (ซีรีส์สารคดีการ์ตูน 9:16 "เรื่องลับไทย" ตัวละครลุงแดง • บทลง tts.txt บรรทัดละประโยค เว้นวรรคจุดหยุด ตัวเลขเขียนเป็นคำอ่าน ส่งกล่องคัดลอกสะอาดให้ผู้ใช้อัดเสียงเอง พร้อมเสนอ Hook A/B และคำปิด A/B) — ถามผู้ใช้สั้นๆ ว่าอยากทำหัวข้อเรื่องลับไทยเรื่องอะไรได้เลย',
+    'act:cartoon:render':
+      'พร้อมเรนเดอร์คลิปสารคดีการ์ตูนลุงแดง 9:16 (1080×1920 30fps • final.mp4 + cover.jpg + qa/sheet.jpg) ด้วยสกิล thai-cartoon-short (/home/antigravity/.gemini/skills/thai-cartoon-short/build.py) — ถามผู้ใช้สั้นๆ ให้ส่งไฟล์เสียงพากย์ (.wav / .mp3 / .m4a) และระบุชื่อตอน (หรือจะลองทดสอบเรนเดอร์จากตอนตัวอย่าง spelling2485 ก็ได้)',
+    'act:cartoon:qa_poses':
+      'ตรวจสอบภาพอ้างอิงลุงแดง (/home/antigravity/.gemini/skills/thai-cartoon-short/ref/lung_daeng.jpg), รายการท่าและสีหน้าใน engine/lung.py (wave, idle, shock, hold, chin, paint, desk / smile, neutral, o, sad, happy, think) และส่งภาพอ้างอิงลุงแดงให้ผู้ใช้ดูพร้อมวิธีรัน stills / pose_test.py เพื่อตรวจ QA ก่อนเรนเดอร์',
+    'act:cartoon:status':
+      'ตรวจสอบไฟล์ทั้งหมดในสกิล /home/antigravity/.gemini/skills/thai-cartoon-short (ตอนตัวอย่าง episodes/spelling2485, engine, fonts, ref) และเช็กความพร้อมของเครื่องมือ (Python deps, Chrome, Node/npm, ffmpeg/ffprobe) พร้อมสรุปสถานะสั้นๆ เป็นภาษาไทย',
+    'act:cartoon:rules':
+      'อ่าน /home/antigravity/.gemini/skills/thai-cartoon-short/SKILL.md แล้วสรุปขั้นตอนทำตอนใหม่ (1-5) และกติกาเนื้อหาทั้งหมดของซีรีส์ "เรื่องลับไทย" (ลุงแดง) แบบอ่านง่ายกระชับเป็นภาษาไทย',
     'act:hyperframes:find_news':
       'ใช้สกิล hyperframes-studio v12.1 (มาตรฐานเดียวทุกตอน: import v12_engine/episode_standard.py + 10 กฎเหล็ก Auto-Block ใน qa_checker.py + 4 ขั้นตอน /plan → /teamwork → /create → /compact • ซับไร้กล่องขอบดำ 11px วิ่งทีละคำ .sub-tok ล็อก bottom:355px • ไร้ Top HUD ลอย • แผนที่ GeoJSON 77 จังหวัด v12.3 Clarity-First (แผนที่ย่อย + หมุดเลข 1→2→3 ไร้กรอบขยายดาวเทียม) + Animated SVG Cutaway + Real Video B-Roll + 2.5D Depth-Mask + ตัดไว 1.8–3.8 วิ/ช็อต + PHash v2.0 0% ซ้ำ + เสียง 3.8 Puck tempo=1.0 + อ้างอิงชื่อสำนักข่าว/ป้ายที่มาภาพ .src-credit + จบด้วยคำถามปลายเปิดอย่างเดียว ห้ามพูด/ขึ้นป้าย "คอมเมนต์มาเลยครับ" + ส่ง MP4 ขึ้นแชท Telegram + 3 กล่อง Copy) ค้นหาข่าวร้อน/ประเด็นสืบสวนจริงในไทยวันนี้ (เน้นสายสารพิษ/ขยะอิเล็กทรอนิกส์/สิ่งแวดล้อมและข่าวเดือดที่คนดูชอบ) เช็ก EPISODE_TRACKER.md ไม่ให้ซ้ำ แล้วเสนอ 5 ไอเดียตอนใหม่พร้อม 0–3 วิ Shock Hook, มู้ด BGM, คำถามปลายเปิดปิดท้าย และหลักฐานชั้นต้น (1:25–1:42 นาที) เพื่อให้ผู้ใช้เลือกทำต่อ',
     'act:hyperframes:untold_facts':
